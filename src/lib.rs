@@ -84,22 +84,29 @@ impl Hooks for Soundify {
     /// Only volume/pitch are consumed on a live refresh; identifier replacement is start-only.
     /// Setting `sound` to `None` cancels a start or stops a live channel. Keep this path fast.
     fn play_sound(&self, _context: &dyn LoopContext, event: &mut PlaySoundEvent<'_>) {
-        let Some(current) = event.sound.as_ref() else {
-            return;
-        };
-        let base = if event.starting {
-            current
-        } else {
-            &event.original
+        // Copy the baseline values before mutating the event. Keeping a reference into
+        // event.sound alive here would conflict with the mutable borrow used to apply edits.
+        let (identifier, source, base_volume, base_pitch) = {
+            let Some(current) = event.sound.as_ref() else {
+                return;
+            };
+            let base = if event.starting {
+                current
+            } else {
+                &event.original
+            };
+            (
+                base.identifier.to_string(),
+                base.source.index(),
+                base.volume,
+                base.pitch,
+            )
         };
         let decision = match rules().read() {
             Ok(active) => match active.active_rules() {
-                Some(profile) => profile.decide(
-                    &base.identifier,
-                    base.source.index(),
-                    base.volume,
-                    base.pitch,
-                ),
+                Some(profile) => {
+                    profile.decide(&identifier, source, base_volume, base_pitch)
+                }
                 None => return,
             },
             Err(_) => return,
@@ -119,8 +126,8 @@ impl Hooks for Soundify {
                         }
                         play.volume = volume;
                         play.pitch = pitch;
-                    } else if (volume - base.volume).abs() >= f32::EPSILON
-                        || (pitch - base.pitch).abs() >= f32::EPSILON
+                    } else if (volume - base_volume).abs() >= f32::EPSILON
+                        || (pitch - base_pitch).abs() >= f32::EPSILON
                     {
                         // Do not overwrite another listener's live edit when our rule only
                         // requested a start-time identifier replacement.
