@@ -23,21 +23,28 @@ struct Soundify;
 
 #[mod_api::horizon_mod]
 impl Hooks for Soundify {
-    /// `PlaySoundEvent` (`hooks/sound_events.rs` at Nightly `7ec3f5b`): runs for every sound the client
-    /// starts, and again each tick for a sound that is still playing (`event.starting` tells which), so the
-    /// decision must depend only on the sound itself: it then gives the same answer every time.
-    /// `event.sound` starts as a copy of `event.original`; edit it, or set it to `None` to play nothing.
-    /// The sound path is hot: keep this fast.
+    /// `PlaySoundEvent` (`hooks/sound_events.rs` at Nightly `7ec3f5b`): runs for starts,
+    /// loop replays and live channel refreshes. On a start, `sound` is the current sound after
+    /// earlier listeners' edits. On a live refresh, Horizon seeds it from the previous edited
+    /// settings while `original` remains the instance's unedited baseline. Always calculate
+    /// multipliers from that baseline during refreshes, or volume/pitch gains compound every tick.
+    /// Only volume/pitch are consumed on a live refresh; identifier replacement is start-only.
+    /// Setting `sound` to `None` cancels a start or stops a live channel. Keep this path fast.
     fn play_sound(&self, _context: &dyn LoopContext, event: &mut PlaySoundEvent<'_>) {
-        let decision = match event.sound.as_ref() {
-            Some(play) => rules().decide(
-                &play.identifier,
-                play.source.index(),
-                play.volume,
-                play.pitch,
-            ),
-            None => return,
+        let Some(current) = event.sound.as_ref() else {
+            return;
         };
+        let base = if event.starting {
+            current
+        } else {
+            &event.original
+        };
+        let decision = rules().decide(
+            &base.identifier,
+            base.source.index(),
+            base.volume,
+            base.pitch,
+        );
         match decision {
             Decision::Keep => {}
             Decision::Drop => *event.sound = None,
@@ -47,8 +54,10 @@ impl Hooks for Soundify {
                 pitch,
             } => {
                 if let Some(play) = event.sound.as_mut() {
-                    if let Some(identifier) = identifier {
-                        play.identifier = identifier;
+                    if event.starting {
+                        if let Some(identifier) = identifier {
+                            play.identifier = identifier;
+                        }
                     }
                     play.volume = volume;
                     play.pitch = pitch;
