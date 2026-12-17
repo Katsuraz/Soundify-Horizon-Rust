@@ -20,6 +20,7 @@ The supplied Fabric archive is marked All Rights Reserved. This project may docu
 - `horizon-mod.toml`: native Horizon package and exact Nightly pins.
 - `src/lib.rs`: native mod entrypoint using `mod_api::Hooks`.
 - `src/core/`: pure Rust audio domain crate, testable without the game SDK.
+- `docs/CONFIGURATION.md`: sound rule JSON format and live reload behavior.
 - `docs/reverse-engineering/`: source inventory and high-level behavior notes.
 - `docs/HORIZON_API_MAP.md`: verified audio API declarations and limitations.
 - `agents/` and `AGENTS.md`: specialized agent roles and workflow.
@@ -52,8 +53,8 @@ cargo test --manifest-path src/core/Cargo.toml
 
 ## Development order
 1. Prove the native package loads on the exact pinned Nightly.
-2. Complete the `sound_play` event adapter and config model.
-3. Implement per-sound volume/pitch, sound suppression, and replacement strategy.
+2. Complete the `play_sound` event adapter and config model.
+3. Finish named profiles and a player-facing configuration UI.
 4. Implement resource-backed and custom PCM playback.
 5. Map remaining feature families; mark unsupported DSP/reverb honestly.
 
