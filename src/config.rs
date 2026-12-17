@@ -171,6 +171,7 @@ mod tests {
 
     #[test]
     fn rejects_unknown_categories_keys_and_invalid_values() {
+        let too_long = format!(r#"{{"muted":["{}"]}}"#, "x".repeat(MAX_MATCH_BYTES + 1));
         for input in [
             r#"{"source_gain":{"unknown":0.5}}"#,
             r#"{"source_gain":{"blocks":-1}}"#,
@@ -178,7 +179,7 @@ mod tests {
             r#"{"loudness":[{"fragment":"x","factor":0}]}"#,
             r#"{"pitch":[{"fragment":"","factor":1}]}"#,
             r#"{"replacements":[{"from":"x"}]}"#,
-            r#"{"muted":["abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz"]}"#,
+            too_long.as_str(),
             r#"{"typo":true}"#,
             r#"[]"#,
             "not json",
