@@ -22,10 +22,18 @@
 - Found that `hooks/sound_events.rs` at `7ec3f5b` declares `play_sound` (`PlaySoundEvent`) with a mutable `Option<SoundPlay>`: identifier, volume, pitch, source, position, looping, delay, attenuation and relativeness are editable, and `None` cancels. This answers the open "event identifier replacement" question; `sound_play` (notes only) is the separate live-update hook.
 - First build on the launcher (Nightly `7ec3f5b`, Rust 1.99.1) rejected my guessed 6-parameter signature (E0050). The real trait method is `fn play_sound(&self, &dyn LoopContext, &mut PlaySoundEvent<'_>)`; the adapter now uses it, with fields read from the game's own tests. Not yet rebuilt after this fix.
 
+## 2026-12-17 (adapter review and refresh fix)
+- Reviewed the official pinned implementation at `horizon-client-render/src/sound_engine/hooks.rs` and the public hook contract at `horizon-mod-vocab/src/hooks/sound_events.rs`.
+- Confirmed `starting=true` means a new start or loop replay; `starting=false` means a live channel refresh. During a live refresh, Horizon rebuilds `event.original` from the instance's base settings but seeds `event.sound` from cached prior edits.
+- Fixed `src/lib.rs`: starts use the current `event.sound` so earlier listeners' edits are respected; live refreshes calculate multipliers from `event.original`, preventing source gain and pitch multipliers from compounding on every tick. Identifier replacement is applied only on starts; `Drop` still cancels a start or stops a live channel.
+- Added a pure-core regression test proving repeated decisions from the same unedited baseline are stable.
+- Updated the feature matrix and build plan to reflect the adapter work.
+- This environment has no Rust toolchain, so no local Cargo run was possible. GitHub Actions is the available pure-core verification path. The native SDK build and in-game test remain pending.
+
 ## Resume checklist
-1. Confirm the newest CI run finishes green.
-2. On a Horizon-equipped machine, run `cargo horizon-mod check` then `cargo horizon-mod build`.
+1. Confirm CI passes for the latest branch head.
+2. Rebuild on a Horizon-equipped machine with `cargo horizon-mod check` then `cargo horizon-mod build`.
 3. Run `horizon-launcher native-build . --instance <instance> --trust-native-code`.
-4. If compile fails, use the exact SDK error and declarations; do not guess or retry blind.
-5. Inspect exact `SoundPlayback` event signature and implement volume/pitch/cancel behavior.
-6. Add config storage and profiles, then runtime test on Nightly `7ec3f5b`.
+4. If compilation fails, use the exact SDK compiler error and pinned declarations; do not guess or retry blind.
+5. Connect validated config/profile persistence to `MixerRules` instead of the current no-op `rules()`.
+6. Runtime-test start, live volume/pitch refresh, cancellation, identifier replacement and looping on Nightly `7ec3f5b`.
