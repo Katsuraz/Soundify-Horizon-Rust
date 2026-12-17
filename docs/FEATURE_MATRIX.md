@@ -4,7 +4,7 @@ Status values: **Unmapped**, **Investigating**, **Mapped**, **Implemented**, **V
 
 | Feature family | Source evidence | Horizon mapping | Status |
 |---|---|---|---|
-| Custom PCM playback | Playback helper behavior | `ClientHost::play_local_pcm`; signed 16-bit interleaved PCM, mono/stereo, supported sample rates. Diagnostic tone is present but user could not confirm hearing it | Mapped |
+| Custom PCM playback | Playback helper behavior | `ClientHost::play_local_pcm`; signed 16-bit interleaved PCM, mono/stereo, supported sample rates. Diagnostic tone is present but user could not confirm hearing it | Mapped |\n| Original Soundify sound assets | Soundify resource namespace and custom event families observed in prior runtime log | Horizon external-JAR asset layer limited to `assets/soundify-reborn`; local importer validates `sounds.json` and referenced OGG files before staging | Mapped (archive staging and playback pending) |
 | Existing sound-event playback | Playback helper behavior | `ClientHost::play_local_sound(&SoundPlay, after)` | Mapped |
 | Per-sound volume/pitch | Configurable source and identifier rules | Source gain/volume adjustment through live JSON config confirmed in Horizon; pitch-specific rule still needs its own targeted test | Verified (volume) |
 | Sound cancellation | Sound suppression behavior | Specific sound muting through live JSON config confirmed in Horizon | Verified |
