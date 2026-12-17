@@ -5,40 +5,80 @@ Target:
 - Exact SDK: `sdk-7ec3f5b46c2cd06bff377e8080bffef3e7edff19`
 - Official release: https://github.com/horizon-rust/horizon/releases/tag/sdk-7ec3f5b46c2cd06bff377e8080bffef3e7edff19
 
-## Confirmed at release-note level
-The official Nightly changelog explicitly lists:
-- `play_local_pcm`: a client mod can play its own samples.
-- A client mod can pause, resume, or stop the sounds of one source.
-- Client hooks for keybind enumeration/assignment and options pages are listed.
-- `ConfigFiles::delete` is listed for owned config/data files.
+## Verified pinned API declarations
 
-These are confirmed feature names/descriptions from the official release notes only. The exact Rust signatures, argument types, ownership/lifetime rules, audio format/sample rate requirements, and thread constraints have **not** yet been inspected. Do not call these from code until the SDK declarations are checked.
+Source tree: https://github.com/horizon-rust/horizon/tree/7ec3f5b
 
-## Required surfaces
-- Native mod manifest and entrypoint.
-- Exact `play_local_pcm` declaration and audio buffer format.
-- Sound source control API (pause/resume/stop) and source handle lifecycle.
-- Positional audio and listener state.
-- Audio event/hook registration and replacement feasibility.
-- Filters/effects/reverb, if exposed.
-- Resource pack/resource lookup and sound replacement.
-- Config read/write, migration, and deletion.
-- Keybind and UI/settings registration.
-- Logging and error reporting.
-- Build/package tooling and Windows target.
+### Local playback
+In `crates/horizon-mod-vocab/src/host/effects.rs`:
+```rust
+fn play_local_sound(&self, sound: &SoundPlay, after: u32) -> Option<SoundRef>;
 
-## Verification ledger
+fn play_local_pcm(
+    &self,
+    sound: &SoundPlay,
+    samples: &[i16],
+    rate: u32,
+    channels: u16,
+    start: u32,
+    after: u32,
+) -> Option<SoundRef>;
+
+fn sound_source_pause(&self, source: SoundSource, paused: bool) -> bool;
+fn sound_source_stop(&self, source: SoundSource) -> bool;
+```
+
+In `crates/horizon-mod-vocab/src/client/types.rs`, `SoundPlay` carries:
+- `identifier: String`, `source: SoundSource`
+- `volume: f32`, `pitch: f32`
+- `position: [f64; 3]`
+- `looping: bool`, `delay: i32`
+- `attenuation: SoundAttenuation`, `relative: bool`
+
+It provides `SoundPlay::ui(identifier)`, `SoundPlay::at(identifier, source, position)`, `with_volume`, `with_pitch`, and `looping`.
+
+The `play_local_pcm` contract is:
+- Signed 16-bit PCM, interleaved.
+- 1 or 2 channels; sample rate 8,000–192,000 frames/sec.
+- `start` is a frame offset; samples are copied during the call.
+- Maximum 28,800,000 samples (ten minutes of mono at 48 kHz).
+- Returns `None` on server or invalid/empty/out-of-range input.
+- The event identifier is not loaded; it labels the play for hooks and muffle exemptions.
+
+### Sound instance control
+`SoundRef` follows one play and is not reused. The API documentation describes `state`, `stop`, `fade`, `set_pitch`, and `set_position`. Handles become stopped/stale when the sound ends, is stopped, or levels are cleared. Confirm exact receiver signatures before implementing the adapter.
+
+### Intercepting ordinary game sounds
+Pinned hook notes at `crates/horizon-mod-vocab/src/hooks/sound_play.rs` describe `sound_play`:
+- Intercepts actual client sound starts and live parameter updates.
+- `SoundPlayback` identifies the instance, event, source, position, relative flag, and whether it is starting.
+- A mod may edit base volume/pitch transiently or cancel before subtitles/backend writes.
+- Invalid edits cancel.
+- No Host/world borrow and no reverb/DSP are supplied.
+- Runs on the game thread.
+- Requires the bundle's `hooks` capability.
+
+This is the main path for per-sound gain/pitch and suppression. It is **not** a documented arbitrary DSP or event-identifier replacement interface.
+
+### Source controls
+`SoundSource` values in pinned `client/types.rs`: Master, Music, Records, Weather, Blocks, Hostile, Neutral, Players, Ambient, Voice, Ui.
+
+Pausing/stopping is client-local and applies at the next audio update. Source pause is shared among mods rather than reference-counted; source stop does not cancel sounds still waiting out their delay.
+
+## Verified API surface vs remaining unknowns
 | Surface | Evidence | Status |
 |---|---|---|
-| Play custom client PCM | Nightly release notes mention `play_local_pcm` | Feature confirmed; signature unverified |
-| Pause/resume/stop one sound source | Nightly release notes mention source control | Feature confirmed; signature unverified |
-| Config file deletion | `ConfigFiles::delete` in release notes | Feature confirmed; signature unverified |
-| Keybind/options page hooks | Release notes mention `all_keybinds`, `set_keybind`, `options_page` | Feature confirmed; signature unverified |
-| Sound replacement/interception | No exact declaration inspected | Unknown |
-| Environmental reverb/filter | No exact declaration inspected | Unknown |
+| Play custom PCM | `play_local_pcm` exact declaration and docs | Verified |
+| Play a sound event | `play_local_sound` exact declaration and docs | Verified |
+| Per-source pause/stop | Exact declarations and behavior docs | Verified |
+| Edit/cancel sound starts | `sound_play` hook notes | Verified at behavior level; exact event struct signature still to record |
+| Arbitrary per-source DSP/reverb | Hook notes explicitly say no reverb/DSP | Unavailable through this hook |
+| Change event identifier in-place | Not documented among mutable fields | Unknown |
+| Resource-pack replacement integration | Not inspected | Unknown |
+| Config persistence and UI | Some API surfaces identified; package wiring pending | Investigating |
 
 ## SDK artifact identities
-The official GitHub release metadata lists:
+Official GitHub release metadata:
 - `api-source.tar.xz` SHA-256: `8df4ab67df84006732fc49ef6de68fb02136a10ade4747e61c4202354237862a`
 - `api-x86_64-pc-windows-gnu.tar.xz` SHA-256: `08a8ac37089edfdb1709a0efcfa7d97316417c74ca656445b318544e27ce32bc`
 - `sdk.json` SHA-256: `01913d2ff792c6576a09511dd779378412b83c840c60a005871d1385dd3866e6`
@@ -48,4 +88,4 @@ The official GitHub release metadata lists:
 The release also provides signed `SHA256SUMS` and `SHA256SUMS.sig`. Verify signatures and downloaded file hashes before use. Do not commit large SDK binaries to this project.
 
 ## Next
-Obtain and inspect the exact SDK declarations for the four confirmed surfaces above, then add code only against those signatures.
+Inspect exact `SoundRef` and hook event signatures, then inspect a minimal native-mod example and package format. Only then wire this pure core into Horizon.
