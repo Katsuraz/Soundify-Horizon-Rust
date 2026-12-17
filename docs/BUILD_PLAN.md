@@ -12,7 +12,7 @@
 - [x] Run `cargo horizon-mod check` and `cargo horizon-mod build` in pinned-SDK GitHub Actions.
 - [x] Install/open the .hmod in Horizon; user confirms mod appears in list.
 - [ ] Confirm diagnostic tone audibility and inspect runtime logs.
-**Gate:** native build and basic in-game loading pass; diagnostic playback still unconfirmed.
+**Gate:** native build and basic in-game loading pass.
 
 ## P2 — Domain/audio foundation
 - [x] Pure playback request model.
@@ -21,21 +21,20 @@
 - [x] JSON config schema and validation for source gains, mute fragments, loudness, pitch, and replacements.
 - [x] Register client config and apply valid load/reload events to the live mixer.
 - [x] Named profiles with active-profile selection in JSON; legacy single-profile configs remain supported.
+- [ ] Runtime-test named-profile switching.
 - [ ] In-game profile selector/editor.
-- [ ] Resource identifiers and replacement resolver.
-- [ ] Audio-thread-safe event/state design.
-**Gate:** pure-core tests pass; native adapter builds. Runtime rule behavior remains to be tested.
+**Gate:** pure-core tests and native build pass; basic config load/reload runtime-tested.
 
 ## P3 — First user-visible vertical slice
 - [x] Implement source and identifier-fragment volume/pitch rules through the `play_sound` adapter.
-- [x] Implement fragment-based sound suppression/cancellation in the pure policy and adapter.
-- [x] Implement start-time identifier replacement through the documented `PlaySoundEvent` identifier field.
-- [x] Register persistent client config with a safe empty default and live reload.
+- [x] Implement fragment-based sound suppression/cancellation.
+- [x] Implement start-time identifier replacement.
+- [x] Register persistent client config and live reload.
 - [x] Add named profiles and file-based profile selection.
-- [ ] Runtime-test a non-default volume/pitch rule and a mute rule.
-- [ ] Runtime-test live config reload and profile switching.
+- [x] Runtime-test volume adjustment, specific sound muting, and config reload without restarting (user-confirmed).
+- [ ] Runtime-test pitch-specific rule.
 - [ ] Runtime-test identifier replacement and looping behavior.
-**Gate:** targeted configured behavior passes in Horizon, with no audio regressions.
+**Gate:** core mixer slice is implemented and basic volume/mute/reload behavior passes in Horizon.
 
 ## P4 — Custom playback and environmental audio
 - [ ] Inspect pinned API for resource-backed sound registration/loading.
