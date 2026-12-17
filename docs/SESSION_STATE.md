@@ -11,11 +11,11 @@
 - Verified exact pinned API declarations at `crates/horizon-mod-vocab/src/host/effects.rs` and `crates/horizon-mod-vocab/src/client/types.rs`.
 - Confirmed `ClientHost::play_local_pcm`, `play_local_sound`, `sound_source_pause`, `sound_source_stop`, and the `SoundPlay` model.
 - Confirmed `sound_play` can edit base volume/pitch or cancel before subtitles/backend writes; it runs on the game thread and provides no Host/world borrow or reverb/DSP.
-- CI formatting/test runs were corrected; verify the latest run before treating the pure core as green.
+- CI formatting and pure-core tests passed on commits through `3a08d229d6a6832a62a7323251e8c2444073d667`; the latest docs/manifest-only run also passed both test steps and was completing.
 - Native SDK fetch/build and in-game runtime test have not been run in this environment.
 
 ## Resume checklist
-1. Confirm the newest CI run is green.
+1. Confirm the newest CI run finishes green.
 2. On a Horizon-equipped machine, run `cargo horizon-mod check` then `cargo horizon-mod build`.
 3. Run `horizon-launcher native-build . --instance <instance> --trust-native-code`.
 4. If compile fails, use the exact SDK error and declarations; do not guess or retry blind.
