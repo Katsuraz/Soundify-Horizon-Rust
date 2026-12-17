@@ -46,6 +46,11 @@
 - GitHub Actions run `50067297998` passed strict formatting and all pure-core tests on the committed named-profile implementation. Temporary rustfmt diagnostic workflow steps were removed.
 - In-game profile selector/editor, import/export UX and config error reporting are still pending.
 
+## 2026-12-17 (native CI build pipeline)
+- Added a separate GitHub Actions `native-package` job. It installs `cargo-horizon-mod` from the exact pinned Horizon source commit, installs the wasm check target, runs `cargo horizon-mod check`, then `cargo horizon-mod build`, and uploads the resulting `.hmod`.
+- This uses Horizon's documented signed SDK fetch path instead of copying or trusting an arbitrary SDK archive. The pure-core job remains separate.
+- Workflow run `50067968946`: pure-core job passed; native-package job was still installing the pinned builder at the last check. No native build result or `.hmod` artifact is confirmed yet.
+
 ## Resume checklist
 1. Confirm CI passes for the latest branch head.
 2. Rebuild on a Horizon-equipped machine with `cargo horizon-mod check` then `cargo horizon-mod build`.
