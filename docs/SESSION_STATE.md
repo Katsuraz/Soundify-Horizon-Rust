@@ -28,7 +28,7 @@
 ## Next work
 1. Map vanilla sound identifiers into feature families using behavior-level research only; do not copy proprietary source tables.
 2. Add targeted tests for each family/rule and document exact config examples.
-3. Investigate exact pinned Horizon APIs for sound asset registration/loading and supported custom audio decoding before implementing custom playback.
+3. Run tools/prepare_soundify_assets.py against the original archive; inspect sounds.json and the OGG inventory, then author the vanilla-to-Soundify event mapping.
 4. Runtime-test identifier replacement, pitch rules, profile switching, and looping behavior.
 5. Inspect exact settings/UI APIs before implementing an in-game profile selector/editor.
 
