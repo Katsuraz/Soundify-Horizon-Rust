@@ -2,6 +2,13 @@
 
 **New AI: read [HANDOFF.md](HANDOFF.md) first.**
 
+## 2026-12-17 (Soundify asset-layer research and importer)
+- Verified the pinned Horizon resource path: native mod assets share the content reader; sounds.json is merged; the audio backend resolves asset paths and decodes Ogg/Vorbis.
+- Verified native mods can reference external Java JAR asset layers with cargo horizon-mod use-jar and restrict them to assets/soundify-reborn. The JAR is staged in the local Horizon home and is not packed into the .hmod.
+- Added tools/prepare_soundify_assets.py to validate the Soundify mod ID, sounds.json, OGG inventory and referenced files before staging. Added docs/SOUND_ASSET_PIPELINE.md.
+- Observed custom event namespace soundify-reborn:custom_replacement_events in the user's earlier runtime log. Exact vanilla-to-Soundify mappings are not yet authored; prior log also contained missing-file warnings.
+- Not yet run against the original archive; no original Soundify audio has been loaded or heard in Horizon.
+
 ## 2026-12-17 (native build, Horizon smoke test, and mixer runtime tests)
 - Fixed a Rust borrow conflict in `src/lib.rs` by copying selected sound baseline fields before mutating the event. Fix commit: `f86a7debeaaab2bddb3e52f0ef121e1a6f4ee2d6`.
 - GitHub Actions run [50069335425](https://github.com/Katsuraz/Soundify-Horizon-Rust/actions/runs/50069335425) passed both pure-core tests and native package. The native job ran `cargo horizon-mod check` and `cargo horizon-mod build` against pinned game/SDK commit `7ec3f5b46c2cd06bff377e8080bffef3e7edff19`.
