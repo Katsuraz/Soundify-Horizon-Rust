@@ -3,16 +3,29 @@ use crate::mixer::{Factor, MixerRules, Replacement, SOURCE_COUNT};
 use serde_json::{Map, Value};
 
 const SOURCES: [&str; SOURCE_COUNT] = [
-    "master", "music", "records", "weather", "blocks", "hostile", "neutral", "players", "ambient",
-    "voice", "ui",
+    "master",
+    "music",
+    "records",
+    "weather",
+    "blocks",
+    "hostile",
+    "neutral",
+    "players",
+    "ambient",
+    "voice",
+    "ui",
 ];
 
 /// Parse a Soundify mixer JSON document and validate every rule before use.
+///
 /// Unknown keys and malformed values are rejected so typos never silently change behavior.
 pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
     let root: Value = serde_json::from_str(input).map_err(|_| "config must be valid JSON")?;
     let object = root.as_object().ok_or("config root must be an object")?;
-    reject_unknown(object, &["source_gain", "muted", "loudness", "pitch", "replacements"])?;
+    reject_unknown(
+        object,
+        &["source_gain", "muted", "loudness", "pitch", "replacements"],
+    )?;
 
     let mut rules = MixerRules::default();
     if let Some(value) = object.get("source_gain") {
@@ -31,6 +44,7 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
             rules.source_gain[index] = gain;
         }
     }
+
     if let Some(value) = object.get("muted") {
         let entries = value.as_array().ok_or("muted must be an array")?;
         rules.muted = entries
@@ -43,20 +57,28 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
             })
             .collect::<Result<_, _>>()?;
     }
+
     if let Some(value) = object.get("loudness") {
         rules.loudness = parse_factors(value, "loudness")?;
     }
     if let Some(value) = object.get("pitch") {
         rules.pitch = parse_factors(value, "pitch")?;
     }
+
     if let Some(value) = object.get("replacements") {
         let entries = value.as_array().ok_or("replacements must be an array")?;
         for entry in entries {
-            let fields = entry.as_object().ok_or("each replacement must be an object")?;
+            let fields = entry
+                .as_object()
+                .ok_or("each replacement must be an object")?;
             reject_unknown(fields, &["from", "to"])?;
-            let from = fields.get("from").and_then(Value::as_str)
+            let from = fields
+                .get("from")
+                .and_then(Value::as_str)
                 .ok_or("each replacement needs a string from")?;
-            let to = fields.get("to").and_then(Value::as_str)
+            let to = fields
+                .get("to")
+                .and_then(Value::as_str)
                 .ok_or("each replacement needs a string to")?;
             rules.replacements.push(Replacement {
                 from: from.into(),
@@ -64,6 +86,7 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
             });
         }
     }
+
     rules.validate()?;
     Ok(rules)
 }
@@ -73,25 +96,29 @@ fn parse_factors(value: &Value, name: &str) -> Result<Vec<Factor>, &'static str>
         "pitch" => "pitch must be an array",
         _ => "loudness must be an array",
     })?;
-    entries.iter().map(|entry| {
-        let fields = entry.as_object().ok_or("each factor must be an object")?;
-        reject_unknown(fields, &["fragment", "factor"])?;
-        let fragment = fields
-            .get("fragment")
-            .and_then(Value::as_str)
-            .ok_or("each factor needs a string fragment")?;
-        let factor = fields
-            .get("factor")
-            .and_then(Value::as_f64)
-            .ok_or("each factor needs a numeric factor")? as f32;
-        if !factor.is_finite() || factor <= 0.0 {
-            return Err("factors must be finite and positive");
-        }
-        Ok(Factor {
-            fragment: fragment.into(),
-            factor,
+
+    entries
+        .iter()
+        .map(|entry| {
+            let fields = entry.as_object().ok_or("each factor must be an object")?;
+            reject_unknown(fields, &["fragment", "factor"])?;
+            let fragment = fields
+                .get("fragment")
+                .and_then(Value::as_str)
+                .ok_or("each factor needs a string fragment")?;
+            let factor = fields
+                .get("factor")
+                .and_then(Value::as_f64)
+                .ok_or("each factor needs a numeric factor")? as f32;
+            if !factor.is_finite() || factor <= 0.0 {
+                return Err("factors must be finite and positive");
+            }
+            Ok(Factor {
+                fragment: fragment.into(),
+                factor,
+            })
         })
-    }).collect()
+        .collect()
 }
 
 fn reject_unknown(object: &Map<String, Value>, allowed: &[&str]) -> Result<(), &'static str> {
@@ -108,13 +135,16 @@ mod tests {
 
     #[test]
     fn parses_all_supported_rule_types() {
-        let rules = parse_rules(r#"{
-            "source_gain": {"blocks": 0.5, "ui": 0.8},
-            "muted": ["minecraft:entity.bat.ambient"],
-            "loudness": [{"fragment": "entity.player.attack", "factor": 1.25}],
-            "pitch": [{"fragment": "block.note_block", "factor": 0.9}],
-            "replacements": [{"from": "minecraft:ui.button.click", "to": "soundify:click"}]
-        }"#).unwrap();
+        let rules = parse_rules(
+            r#"{
+                "source_gain": {"blocks": 0.5, "ui": 0.8},
+                "muted": ["minecraft:entity.bat.ambient"],
+                "loudness": [{"fragment": "entity.player.attack", "factor": 1.25}],
+                "pitch": [{"fragment": "block.note_block", "factor": 0.9}],
+                "replacements": [{"from": "minecraft:ui.button.click", "to": "soundify:click"}]
+            }"#,
+        )
+        .unwrap();
         assert_eq!(rules.source_gain[4], 0.5);
         assert_eq!(rules.source_gain[10], 0.8);
         assert_eq!(rules.muted, ["minecraft:entity.bat.ambient"]);
