@@ -3,8 +3,8 @@ use crate::mixer::{Factor, MixerRules, Replacement, SOURCE_COUNT};
 use serde_json::{Map, Value};
 
 const SOURCES: [&str; SOURCE_COUNT] = [
-    "master", "music", "records", "weather", "blocks", "hostile", "neutral", "players",
-    "ambient", "voice", "ui",
+    "master", "music", "records", "weather", "blocks", "hostile", "neutral", "players", "ambient",
+    "voice", "ui",
 ];
 
 /// Parse a Soundify mixer JSON document and validate every rule before use.
@@ -18,9 +18,13 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
     if let Some(value) = object.get("source_gain") {
         let gains = value.as_object().ok_or("source_gain must be an object")?;
         for (name, value) in gains {
-            let index = SOURCES.iter().position(|source| *source == name)
+            let index = SOURCES
+                .iter()
+                .position(|source| *source == name)
                 .ok_or("source_gain contains an unknown sound category")?;
-            let gain = value.as_f64().ok_or("source gains must be numbers")? as f32;
+            let gain = value
+                .as_f64()
+                .ok_or("source gains must be numbers")? as f32;
             if !gain.is_finite() || gain < 0.0 {
                 return Err("source gains must be finite and not negative");
             }
@@ -29,8 +33,14 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
     }
     if let Some(value) = object.get("muted") {
         let entries = value.as_array().ok_or("muted must be an array")?;
-        rules.muted = entries.iter()
-            .map(|entry| entry.as_str().map(str::to_owned).ok_or("muted entries must be strings"))
+        rules.muted = entries
+            .iter()
+            .map(|entry| {
+                entry
+                    .as_str()
+                    .map(str::to_owned)
+                    .ok_or("muted entries must be strings")
+            })
             .collect::<Result<_, _>>()?;
     }
     if let Some(value) = object.get("loudness") {
@@ -48,7 +58,10 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
                 .ok_or("each replacement needs a string from")?;
             let to = fields.get("to").and_then(Value::as_str)
                 .ok_or("each replacement needs a string to")?;
-            rules.replacements.push(Replacement { from: from.into(), to: to.into() });
+            rules.replacements.push(Replacement {
+                from: from.into(),
+                to: to.into(),
+            });
         }
     }
     rules.validate()?;
@@ -63,14 +76,21 @@ fn parse_factors(value: &Value, name: &str) -> Result<Vec<Factor>, &'static str>
     entries.iter().map(|entry| {
         let fields = entry.as_object().ok_or("each factor must be an object")?;
         reject_unknown(fields, &["fragment", "factor"])?;
-        let fragment = fields.get("fragment").and_then(Value::as_str)
+        let fragment = fields
+            .get("fragment")
+            .and_then(Value::as_str)
             .ok_or("each factor needs a string fragment")?;
-        let factor = fields.get("factor").and_then(Value::as_f64)
+        let factor = fields
+            .get("factor")
+            .and_then(Value::as_f64)
             .ok_or("each factor needs a numeric factor")? as f32;
         if !factor.is_finite() || factor <= 0.0 {
             return Err("factors must be finite and positive");
         }
-        Ok(Factor { fragment: fragment.into(), factor })
+        Ok(Factor {
+            fragment: fragment.into(),
+            factor,
+        })
     }).collect()
 }
 
