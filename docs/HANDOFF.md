@@ -5,41 +5,45 @@ Read this first, then `AGENTS.md`, `docs/LICENSING_AND_CLEAN_ROOM.md` and `docs/
 ## Goal
 An independently written Rust native mod for Horizon that reproduces the user-visible sound behavior of the Fabric mod Soundify, where Horizon's API allows. Owner: GitHub user `Katsuraz`.
 
-## Hard rules (do not break)
-- **Clean room.** The source Fabric jar is a cracked copy of a paid mod, license All Rights Reserved. Never commit, copy, decompile into the repo, or port its code, audio, textures or binaries. Document observable behavior only. Use only audio the owner has rights to, or CC0.
-- **Exact pins, never mixed.** Nightly 2026-12-13, game commit `7ec3f5b46c2cd06bff377e8080bffef3e7edff19`, SDK `sdk-7ec3f5b46c2cd06bff377e8080bffef3e7edff19`, horizon-mixins `e59da9094f0c2fdda6c627fe9eff22dec6a906f0` (read from `mixins_tool::REV` in `crates/horizon-mod-package/src/mixins_tool.rs` at that commit).
+## Hard rules
+- **Clean room.** The source Fabric jar is All Rights Reserved. Never commit, copy, decompile into the repo, or port its code, audio, textures or binaries. Document observable behavior only. Use only audio the owner has rights to, or CC0.
+- **Exact pins, never mixed.** Game commit `7ec3f5b46c2cd06bff377e8080bffef3e7edff19`; horizon-mixins `e59da9094f0c2fdda6c627fe9eff22dec6a906f0`.
 - **No guessed API symbols.** Cite the exact declaration at the pinned commit for every hook or host call.
-- Keep game-facing code in a thin adapter; keep logic in `src/core` (SDK-free, tested in CI).
-- Update `docs/FEATURE_MATRIX.md` and `docs/SESSION_STATE.md` with every feature change. Do not mark Implemented without tests, or Verified without an in-game run.
+- Keep game-facing code in a thin adapter; keep logic in `src/core` (SDK-free and tested in CI).
+- Update `docs/FEATURE_MATRIX.md` and `docs/SESSION_STATE.md` with every feature change. Do not mark Verified without a targeted in-game run.
 
-## Where things are
-- Repo: `Katsuraz/Soundify-Horizon-Rust` (private). `main` is the owner's skeleton. **Open branch `sound-play-adapter`** holds the active work; no PR opened yet. The current source includes live JSON config and named profiles. `main` remains untouched. CI passed on it, but CI tests only `src/core`.
-- `src/core` plus `src/config.rs`, `src/mixer.rs`, `src/playback.rs`, `src/reverb.rs`: pure Rust. GitHub Actions run `50067297998` passed formatting and all pure-core tests after named-profile support.
-- `src/lib.rs`: native entrypoint. Has the `play_sound` adapter, client config registration/load/reload, selected-profile mixer and a debug-only 440 Hz diagnostic tone.
-- Official game source (read-only reference): `horizon-rust/horizon`, tag `nightly-source/2026-12-13-7ec3f5b`. Hooks live in `crates/horizon-mod-vocab/src/hooks/`, host methods in `crates/horizon-mod-vocab/src/host/`, the modding book in `docs/modding/src/`.
+## Active branch and build state
+- Repo: `Katsuraz/Soundify-Horizon-Rust`; active branch `sound-play-adapter`. Keep `main` untouched.
+- Latest code fix: `f86a7debeaaab2bddb3e52f0ef121e1a6f4ee2d6` (borrow-safe sound baseline handling).
+- GitHub Actions run [50069335425](https://github.com/Katsuraz/Soundify-Horizon-Rust/actions/runs/50069335425) passed both pure-core tests and native package.
+- Native job successfully ran `cargo horizon-mod check` and `cargo horizon-mod build`, and uploaded `soundify-horizon-rust-hmod` (artifact ID `17123193826`). Artifact ZIP SHA-256: `f2876326e95ada0be14ca82036236652db2d5d86c188326db0eadc0570757ac2`.
+- User installed/opened the .hmod in Horizon. Confirmed: mod appears in list, normal Minecraft audio works, no crash/stability issue. Diagnostic tone: unconfirmed.
+- This is a basic runtime smoke test only. It does **not** verify mixer config behavior, hot reload, profiles, mute, replacement, or complete Soundify parity.
+- Horizon's builder packages source/metadata into .hmod; Horizon compiles it locally. Do not describe this artifact as a precompiled native binary.
 
-## Horizon facts that matter
-- Native mods are Rust source packed into one `.hmod`; the launcher compiles it on the player's machine against the pinned game. Build: `cargo horizon-mod check`, then `cargo horizon-mod build`. Install into an instance: `horizon-launcher native-build . --instance <name> --trust-native-code`.
-- Java and Fabric mods do not run on Horizon. The old mixin-bundle model, `.hnmod`, `horizon-native.json` and `native-hooks.json` are retired in official main.
-- `play_sound` (`PlaySoundEvent`, `hooks/sound_events.rs`) is the key hook. It runs for every client sound, before the engine's checks. Edit `sound: &mut Option<SoundPlay>`: identifier, source, volume, pitch, position, looping, delay, attenuation, relative; set `None` to cancel. A new identifier is resolved again. Siblings: `play_sound_source`, `play_streaming_source`.
-- Loop-context hooks take `&self, context: &dyn LoopContext`, then **one `&mut XxxEvent` struct** (not flat parameters). Read the event's fields from the game's own tests and `hooks.rs` for that hook; do not infer them from the internal `native_*` targets.
-- Other useful hooks for later: `entity_footstep`, `living_jump`, `player_arm_swing`, `container_opened`, `container_click`, `toast_add`, `screen_opening`, `music`, `music_layers`. Host calls: `play_local_sound`, `play_local_pcm`, `sound_source_pause`, `sound_source_stop`.
-- No arbitrary DSP or reverb hook exists; the reverb rows stay Blocked.
+## Current implementation
+- `src/core`: playback request model, pitch policy, reverb interpolation, mixer decisions and validation.
+- `src/config.rs`: JSON parsing/validation, named profiles (max 16), legacy single-profile compatibility.
+- `src/lib.rs`: native `Hooks` entrypoint, config registration/load/reload, active-profile mixer, `play_sound` adapter, debug-only generated PCM tone.
+- Mixer supports source gain, identifier-fragment loudness/pitch, mute fragments, and start-time identifier replacement. The hook uses the original baseline for live refreshes to avoid compounding.
+- Config can be switched by editing `active_profile` in the JSON file. No in-game profile selector/editor yet.
+- Reverb/DSP: arbitrary per-source DSP is not exposed by the inspected Horizon API; do not fake parity.
 
-## Status and unknowns
-- **First launcher build (Nightly `7ec3f5b`, Rust 1.99.1) failed with E0050**: my guessed `play_sound` signature had 6 parameters; the trait has 3. Fixed to `fn play_sound(&self, &dyn LoopContext, &mut PlaySoundEvent<'_>)`. The fixed code has **not been rebuilt yet**; the only SDK-level proof so far is that the core crate and the rest of `lib.rs` reached the compiler. Expect further compile errors until a build passes, and fix each from the compiler text only.
-- Manifest `capabilities = ["registries"]` is the only documented value; an old note says the hook bundle needs a "hooks" capability. Unconfirmed; check the compiler or launcher message.
-- Nothing has run in-game.
+## Verified Horizon API facts
+- Native mods are Rust source packed into .hmod; launcher compiles against the pinned game SDK.
+- `play_sound` receives `&dyn LoopContext` and `&mut PlaySoundEvent<'_>`. The event permits sound identifier, source, volume, pitch, position, looping, delay, attenuation and relativeness edits; setting the optional sound to `None` cancels.
+- `starting=true` is a new start or loop replay; `starting=false` is a live channel refresh. During refresh, `event.original` is the unedited baseline and `event.sound` contains cached edits.
+- Config hooks: `register_configs`, `config_loading`, `config_reloading`; config files are scoped per mod and reload when edited.
+- `ClientHost::play_local_pcm` accepts generated signed 16-bit interleaved PCM in supported mono/stereo sample rates.
+- No arbitrary per-source DSP/reverb hook was found in the pinned API.
 
-## Next steps, in order
-1. Rebuild in the launcher (Mods page, Build, or `horizon-launcher native-build`). The build log is `native/build.log` under the launcher's data folder (Windows: `%APPDATA%\horizon-launcher`). Fix any compile error from the exact compiler text.
-2. Open a PR from `sound-play-adapter` into `main` once it builds.
-3. Add config: profiles, validation and persistence (`MixerRules` already has `validate`). Replace `rules()` in `src/lib.rs`, which currently returns no-op defaults.
-4. Map sound events to feature families (footsteps, combat, GUI, inventory, movement, effects) and fill `docs/FEATURE_MATRIX.md`. Start from vanilla identifiers; do not copy the source mod's tables.
-5. Add a runtime smoke test on Nightly `7ec3f5b`; record it before promoting any row to Verified.
-6. Recheck the release index (https://playhorizon.dev/releases) before moving any pin.
+## Next steps
+1. Map feature families from vanilla identifiers and documented behavior, keeping the mapping independently authored.
+2. Add pure-core tests and config examples for the chosen feature families.
+3. Inspect exact pinned SDK support for registering/loading custom sound assets and decoding supported formats.
+4. Prepare a targeted in-game config test (one gain rule and one mute rule), then test hot reload and profile switching.
+5. Investigate the exact pinned settings/UI APIs before adding in-game profile controls.
+6. Keep unsupported reverb/DSP explicitly Blocked.
 
-## Environment notes
-- Pushes to `horizon-rust/horizon` are not possible from the authoring sessions; read-only reference only.
-- Do not commit `target/`, `src/core/target/` or `src/core/Cargo.lock` by accident: `.gitignore` only ignores a top-level `/target`.
-- Commits and PRs made by Claude end with the attribution lines the session provides.
+## Licensing
+The reference archive is All Rights Reserved. Clean-room behavioral compatibility only. Never commit its jar, extracted source, asset files, or proprietary sound data.
