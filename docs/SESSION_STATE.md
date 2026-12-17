@@ -28,6 +28,7 @@
 - Fixed `src/lib.rs`: starts use the current `event.sound` so earlier listeners' edits are respected; live refreshes calculate multipliers from `event.original`, preventing source gain and pitch multipliers from compounding on every tick. Identifier replacement is applied only on starts; `Drop` still cancels a start or stops a live channel.
 - Added a pure-core regression test proving repeated decisions from the same unedited baseline are stable.
 - Follow-up guard: when a live refresh only matches a start-time identifier replacement, the adapter leaves the existing live volume/pitch untouched instead of overwriting another listener's live edit.
+- Config API research: the pinned Horizon build exposes `register_configs`, `config_loading`, `config_reloading` and `config_unloading`, plus a per-mod `Host::config_files()` service with checked paths and atomic writes. Typed `setting_*` values are for simple Options > Mods controls; dynamic per-sound rule lists should live in a registered config file. Exact generated config event payload fields still need to be inspected before adapter integration.
 - Updated the feature matrix and build plan to reflect the adapter work.
 - This environment has no Rust toolchain, so no local Cargo run was possible. GitHub Actions is the available pure-core verification path. The native SDK build and in-game test remain pending.
 
