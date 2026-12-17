@@ -11,3 +11,7 @@
 *.dylib
 .env
 .DS_Store
+
+# Local build output from running the core tests
+**/target/
+src/core/Cargo.lock
