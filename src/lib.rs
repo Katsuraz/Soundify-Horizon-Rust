@@ -8,6 +8,8 @@
 
 use mod_api::{ClientHost, ClientTickPostEvent, Hooks};
 
+pub use soundify_horizon_core as core;
+
 #[derive(Default)]
 struct Soundify;
 
