@@ -6,16 +6,34 @@
 //! This smoke test verifies the pinned SDK's local PCM playback path without
 //! bundling or copying any source-mod audio assets.
 
-use mod_api::{ClientHost, ClientTickPostEvent, Hooks, LoopContext, PlaySoundEvent};
+use mod_api::{
+    ClientHost, ClientTickPostEvent, ConfigKind, Hooks, HostSide, LoopContext, PlaySoundEvent,
+};
 use soundify_horizon_core::{Decision, MixerRules};
-use std::sync::OnceLock;
+use std::sync::{OnceLock, RwLock};
 
 pub use soundify_horizon_core as core;
 
-/// The active mixer rules. Defaults change nothing; config loading will replace this later.
-fn rules() -> &'static MixerRules {
-    static RULES: OnceLock<MixerRules> = OnceLock::new();
-    RULES.get_or_init(MixerRules::default)
+const MOD_ID: &str = "soundify_horizon_rust";
+const CONFIG_FILE: &str = "soundify_horizon_rust/sounds.json";
+const DEFAULT_CONFIG: &str = "{}";
+
+/// The active mixer rules. A bad reload never replaces the last valid configuration.
+fn rules() -> &'static RwLock<MixerRules> {
+    static RULES: OnceLock<RwLock<MixerRules>> = OnceLock::new();
+    RULES.get_or_init(|| RwLock::new(MixerRules::default()))
+}
+
+fn apply_config(config: &mod_api::ConfigFile) {
+    if config.mod_id != MOD_ID || config.file != CONFIG_FILE {
+        return;
+    }
+    let Ok(parsed) = soundify_horizon_core::parse_rules(&config.text) else {
+        return;
+    };
+    if let Ok(mut active) = rules().write() {
+        *active = parsed;
+    }
 }
 
 #[derive(Default)]
@@ -23,6 +41,33 @@ struct Soundify;
 
 #[mod_api::horizon_mod]
 impl Hooks for Soundify {
+    fn register_configs(
+        &self,
+        _host: HostSide<'_>,
+        event: &mut mod_api::RegisterConfigsEvent<'_>,
+    ) {
+        event.configs.push(
+            mod_api::Config::new(MOD_ID, ConfigKind::Client, DEFAULT_CONFIG)
+                .file(CONFIG_FILE),
+        );
+    }
+
+    fn config_loading(
+        &self,
+        _host: HostSide<'_>,
+        event: &mut mod_api::ConfigLoadingEvent<'_>,
+    ) {
+        apply_config(&event.config);
+    }
+
+    fn config_reloading(
+        &self,
+        _host: HostSide<'_>,
+        event: &mut mod_api::ConfigReloadingEvent<'_>,
+    ) {
+        apply_config(&event.config);
+    }
+
     /// `PlaySoundEvent` (`hooks/sound_events.rs` at Nightly `7ec3f5b`): runs for starts,
     /// loop replays and live channel refreshes. On a start, `sound` is the current sound after
     /// earlier listeners' edits. On a live refresh, Horizon seeds it from the previous edited
@@ -39,12 +84,15 @@ impl Hooks for Soundify {
         } else {
             &event.original
         };
-        let decision = rules().decide(
-            &base.identifier,
-            base.source.index(),
-            base.volume,
-            base.pitch,
-        );
+        let decision = match rules().read() {
+            Ok(active) => active.decide(
+                &base.identifier,
+                base.source.index(),
+                base.volume,
+                base.pitch,
+            ),
+            Err(_) => return,
+        };
         match decision {
             Decision::Keep => {}
             Decision::Drop => *event.sound = None,
