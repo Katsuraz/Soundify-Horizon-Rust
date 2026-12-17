@@ -95,4 +95,4 @@ All rule fields are optional. Omitted values keep their defaults.
 
 Matching for `muted`, `loudness` and `pitch` is case-sensitive substring matching. Multiple matching multipliers are multiplied together. Each rule list is limited to 256 entries and each match or replacement identifier to 256 bytes to keep the hot sound hook bounded. The adapter clamps volume to 0–2 and pitch to 0.5–2.
 
-Named profiles and file-based profile switching are implemented. Import/export helpers and an in-game configuration UI are still planned. The native SDK build and runtime reload test are also still pending.
+Named profiles and file-based profile selection are implemented. Import/export helpers and an in-game configuration UI are still planned. The pinned-SDK native build and basic in-game loading have passed; runtime verification of config reload and configured sound rules is still pending.
