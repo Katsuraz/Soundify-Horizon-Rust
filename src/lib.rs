@@ -58,9 +58,16 @@ impl Hooks for Soundify {
                         if let Some(identifier) = identifier {
                             play.identifier = identifier;
                         }
+                        play.volume = volume;
+                        play.pitch = pitch;
+                    } else if (volume - base.volume).abs() >= f32::EPSILON
+                        || (pitch - base.pitch).abs() >= f32::EPSILON
+                    {
+                        // Do not overwrite another listener's live edit when our rule only
+                        // requested a start-time identifier replacement.
+                        play.volume = volume;
+                        play.pitch = pitch;
                     }
-                    play.volume = volume;
-                    play.pitch = pitch;
                 }
             }
         }
