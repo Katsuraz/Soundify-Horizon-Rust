@@ -2,19 +2,22 @@
 
 ## 2026-12-17
 - Created private repository `Katsuraz/Soundify-Horizon-Rust`.
-- Pinned target to official Horizon Nightly 2026-12-13, game commit `7ec3f5b`.
+- Pinned target to official Horizon Nightly 2026-12-13, game commit `7ec3f5b46c2cd06bff377e8080bffef3e7edff19`.
 - Pinned exact-build SDK label `sdk-7ec3f5b46c2cd06bff377e8080bffef3e7edff19`.
-- Added project/agent docs, feature matrix, clean-room restrictions, Rust core, and CI.
-- Verified exact pinned API source declarations at `crates/horizon-mod-vocab/src/host/effects.rs` and `crates/horizon-mod-vocab/src/client/types.rs`.
-- Confirmed `ClientHost::play_local_pcm`, `play_local_sound`, `sound_source_pause`, `sound_source_stop`, and the `SoundPlay` / `SoundRef` model.
-- Confirmed the `sound_play` hook can edit base volume/pitch or cancel before subtitles/backend writes; it runs on the game thread and provides no Host/world borrow or reverb/DSP.
-- CI has been running; latest failure was formatting-only. Fixing formatting and rerunning.
-- No native package or in-game load test exists yet.
+- Pinned horizon-mixins source to `e59da9094f0c2fdda6c627fe9eff22dec6a906f0`, read from the pinned source tree's `mixins_tool::REV`.
+- Added native package manifest, Cargo SDK dependency, `mod_api::Hooks` entrypoint, and debug-only PCM diagnostic tone.
+- Split pure audio policy code into `src/core` so CI can test it without the SDK.
+- Added the declared client Mixin inventory and specialist agents, including bytecode, config, performance, and release roles.
+- Verified exact pinned API declarations at `crates/horizon-mod-vocab/src/host/effects.rs` and `crates/horizon-mod-vocab/src/client/types.rs`.
+- Confirmed `ClientHost::play_local_pcm`, `play_local_sound`, `sound_source_pause`, `sound_source_stop`, and the `SoundPlay` model.
+- Confirmed `sound_play` can edit base volume/pitch or cancel before subtitles/backend writes; it runs on the game thread and provides no Host/world borrow or reverb/DSP.
+- CI formatting/test runs were corrected; verify the latest run before treating the pure core as green.
+- Native SDK fetch/build and in-game runtime test have not been run in this environment.
 
 ## Resume checklist
-1. Verify CI is green after rustfmt corrections.
-2. Read exact `SoundRef` and `SoundPlayback` hook signatures and hook subscription requirements.
-3. Inspect native mod examples, package manifest and `cargo horizon-mod` usage.
-4. Add a native entrypoint only after the build contract is documented.
-5. Implement first vertical slice: custom PCM playback + per-sound volume/pitch policy.
-6. Record runtime result on Nightly `7ec3f5b`.
+1. Confirm the newest CI run is green.
+2. On a Horizon-equipped machine, run `cargo horizon-mod check` then `cargo horizon-mod build`.
+3. Run `horizon-launcher native-build . --instance <instance> --trust-native-code`.
+4. If compile fails, use the exact SDK error and declarations; do not guess or retry blind.
+5. Inspect exact `SoundPlayback` event signature and implement volume/pitch/cancel behavior.
+6. Add config storage and profiles, then runtime test on Nightly `7ec3f5b`.
