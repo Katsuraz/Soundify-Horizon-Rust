@@ -40,7 +40,11 @@
 - Bounded each rule family to 256 entries and each match/replacement string to 256 bytes so a local config cannot make the per-sound hook unbounded; added an oversized-input rejection test.
 - GitHub Actions run `50066252098` passed formatting and all pure-core tests for the bounded parser after runner-side rustfmt; the normal strict-format workflow is being rechecked on the committed formatted source.
 - CI is running for the new parser and adapter changes. No local Rust toolchain is available here; native SDK compile/package and in-game reload behavior remain unverified.
-- Named profiles, profile switching, in-game editor and config error reporting are still pending.
+- Added validated named profiles: up to 16 profiles, with 1-32 character ASCII names and an `active_profile` selector. Existing single-profile JSON remains backward-compatible as the `default` profile.
+- Updated the native adapter to use the selected profile immediately on config load/reload; changing `active_profile` and saving switches setups without restarting.
+- Added parser tests for profile selection, legacy migration and invalid profile data. Updated configuration guide, README, build plan and feature matrix.
+- The in-progress GitHub CI run `50066929497` passed formatting and pure-core tests after runner-side rustfmt; formatted source was then committed and the temporary diagnostic CI steps removed. A fresh strict CI run is pending.
+- In-game profile selector/editor, import/export UX and config error reporting are still pending.
 
 ## Resume checklist
 1. Confirm CI passes for the latest branch head.
