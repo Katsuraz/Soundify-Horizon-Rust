@@ -1,0 +1,13 @@
+[package]
+name = "soundify-horizon-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Clean-room behavior primitives for a Soundify-inspired Horizon native mod"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[dev-dependencies]
