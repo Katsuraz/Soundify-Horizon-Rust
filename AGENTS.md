@@ -5,6 +5,7 @@ Every agent must follow the clean-room boundary in `docs/LICENSING_AND_CLEAN_ROO
 ## Required agents
 - **Orchestrator**: owns scope, dependencies, checkpoints, and acceptance criteria.
 - **Source analyst**: inventories observable behavior and source metadata; reports evidence, never ports Java line-for-line.
+- **Bytecode analyst**: maps declared Mixins and bytecode into behavior specs without copying source.
 - **Horizon SDK researcher**: verifies hooks, types, ABI, package format, and exact Nightly compatibility from official SDK files.
 - **Feature mapper**: maps each feature to supported API surfaces; marks unsupported/unknown rather than guessing.
 - **Rust architect**: owns module boundaries, safe abstractions, errors, and public interfaces.
