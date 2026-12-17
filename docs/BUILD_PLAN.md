@@ -1,40 +1,44 @@
 # Build plan
 
 ## P0 — Evidence and compatibility
-- [ ] Recheck the newest official Horizon Nightly.
-- [ ] Fetch the exact-build SDK manifest and signed checksum files.
-- [ ] Verify every downloaded SDK asset against the manifest/checksum.
-- [ ] Inspect `api-source`, `calls.json`, `surface.json`, build data, and platform target.
-- [ ] Document exact native package contract and client hooks.
-**Gate:** no Rust native integration until the package format and entrypoint are proven.
+- [x] Recheck the official Horizon Nightly index.
+- [ ] Download and verify the exact-build SDK manifest and signed checksum files on the build machine.
+- [ ] Verify SDK artifact hashes against the signed manifest.
+- [x] Inspect pinned API source and exact audio declarations.
+- [x] Document native package contract, game commit, and mixins tool pin.
+**Gate:** API and package layout are documented; signed SDK artifact verification remains a local build prerequisite.
 
 ## P1 — Native hello-world
-- [ ] Create minimal Horizon native mod using only verified SDK surface.
-- [ ] Build for Windows GNU target used by the intended Horizon runtime.
-- [ ] Install into a clean test instance.
-- [ ] Verify load, unload/restart behavior, and logs.
-**Gate:** repeatable CI artifact and successful in-game load.
+- [x] Create native Horizon manifest and Hooks entrypoint.
+- [x] Add a debug-only generated PCM smoke test using `play_local_pcm`.
+- [ ] Run `cargo horizon-mod check` and `cargo horizon-mod build` with the pinned SDK.
+- [ ] Install into a clean test instance with native-code trust enabled.
+- [ ] Verify load, diagnostic tone, restart behavior, and logs.
+**Gate:** repeatable native build and successful in-game load.
 
 ## P2 — Domain/audio foundation
 - [x] Pure playback request model.
 - [x] Pitch/volume policy primitives.
 - [x] Reverb profile interpolation model.
-- [ ] Config schema, validation, profiles, migration.
+- [ ] Config schema, validation, profiles, migration, and persistence.
 - [ ] Resource identifiers and replacement resolver.
-- [ ] Audio-thread-safe event queue design.
-**Gate:** unit tests and documented behavior.
+- [ ] Audio-thread-safe event/state design.
+- [ ] Exact `sound_play` event signature and subscription requirements.
+**Gate:** unit tests and verified API adapter.
 
 ## P3 — First user-visible vertical slice
-- [ ] Implement one simple sound replacement using verified API.
-- [ ] Implement per-sound volume and pitch settings.
+- [ ] Implement per-sound volume and pitch through `sound_play`.
+- [ ] Implement sound suppression/cancellation with event filters.
+- [ ] Determine a safe replacement strategy without assuming event-id mutation.
 - [ ] Add config persistence and default profile.
 - [ ] Runtime test on pinned Nightly.
-**Gate:** no crash, expected playback, config survives restart.
+**Gate:** expected sound behavior, no crash, config survives restart.
 
-## P4 — Environmental audio
-- [ ] Determine available spatial/audio filter hooks.
-- [ ] Implement air/water profile handling and smooth transitions.
-- [ ] Add material influence only where supported.
+## P4 — Custom playback and environmental audio
+- [ ] Resource-backed sound loading and replacement.
+- [ ] PCM decoding and playback for supported formats.
+- [ ] Determine whether any supported API permits per-source DSP.
+- [ ] If global reverb is unavailable, document a custom-PCM-only fallback instead of faking parity.
 - [ ] Add performance and edge-case tests.
 
 ## P5 — Feature families
@@ -43,6 +47,7 @@
 - [ ] Inventory, crafting, and GUI sounds.
 - [ ] Movement/equipment sounds.
 - [ ] Profiles, UI, keybinds and settings.
+- [ ] Network/server-triggered sounds.
 
 ## P6 — Release
 - [ ] Full regression matrix.
