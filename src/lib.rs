@@ -6,5 +6,5 @@
 pub mod playback;
 pub mod reverb;
 
-pub use playback::{PlaybackRequest, PitchPolicy, SoundId};
+pub use playback::{PitchPolicy, PlaybackRequest, SoundId};
 pub use reverb::{EnvironmentProfile, ReverbBlend};
