@@ -6,7 +6,47 @@ The native adapter registers one client config at:
 
 Horizon creates it with `{}` on first launch. Edit the JSON file and save it; Horizon's config reload hook applies a valid change without restarting the game. Invalid JSON, unknown keys, invalid categories or unsafe numeric values are rejected, and the last valid rules remain active.
 
-## Example
+## Named profiles
+
+Keep several sound setups in one file and choose the active one with `active_profile`:
+
+```json
+{
+  "active_profile": "cinematic",
+  "profiles": {
+    "cinematic": {
+      "source_gain": {
+        "music": 0.85,
+        "blocks": 0.75
+      },
+      "loudness": [
+        {
+          "fragment": "entity.player.attack",
+          "factor": 1.15
+        }
+      ]
+    },
+    "minimal": {
+      "source_gain": {
+        "music": 0.6,
+        "ambient": 0.5
+      },
+      "muted": [
+        "minecraft:entity.bat.ambient"
+      ]
+    },
+    "vanilla": {}
+  }
+}
+```
+
+Change `active_profile` to `minimal` or `vanilla`, then save the file. Horizon's config reload applies the selected profile without a game restart. Profile names may contain ASCII letters, numbers, underscores and hyphens, up to 32 characters. A file can contain up to 16 profiles.
+
+Existing single-profile JSON files remain supported and are treated as the `default` profile. You can migrate one by placing its existing rules inside `profiles.default` and adding `"active_profile": "default"`.
+
+## Single-profile rule example
+
+Each profile uses the same rule fields:
 
 ```json
 {
@@ -39,7 +79,7 @@ Horizon creates it with `{}` on first launch. Edit the JSON file and save it; Ho
 }
 ```
 
-All fields are optional. Omitted values keep their defaults.
+All rule fields are optional. Omitted values keep their defaults.
 
 ## Source gain categories
 
@@ -55,4 +95,4 @@ All fields are optional. Omitted values keep their defaults.
 
 Matching for `muted`, `loudness` and `pitch` is case-sensitive substring matching. Multiple matching multipliers are multiplied together. Each rule list is limited to 256 entries and each match or replacement identifier to 256 bytes to keep the hot sound hook bounded. The adapter clamps volume to 0–2 and pitch to 0.5–2.
 
-This is the first configuration slice, not the final profile editor. Named profiles, import/export, and an in-game configuration UI are still planned. The native SDK build and runtime reload test are also still pending.
+Named profiles and file-based profile switching are implemented. Import/export helpers and an in-game configuration UI are still planned. The native SDK build and runtime reload test are also still pending.
