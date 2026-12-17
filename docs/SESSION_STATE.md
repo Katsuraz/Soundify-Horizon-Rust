@@ -17,7 +17,7 @@
 - Native adapter: client config registration/load/reload; selected profile applies to `play_sound`; source gain, identifier-fragment loudness/pitch, mute fragments, and start-time identifier replacement.
 - `play_sound` live refresh calculations use the original baseline to prevent compounding. Identifier replacement is start-only.
 - Debug builds attempt one short generated PCM diagnostic tone on first client tick.
-- In-game profile editor/selector, custom asset loading/decoding, broader feature-family mappings, and DSP/reverb are not complete. Arbitrary per-source DSP/reverb is currently blocked by the documented Horizon API.
+- In-game profile editor/selector, archive-specific Soundify event mappings, custom asset runtime playback, broader feature-family mappings, and DSP/reverb are not complete. The external-JAR asset pipeline is implemented as a local staging helper; original assets have not yet been staged or heard in-game. Arbitrary per-source DSP/reverb is currently blocked by the documented Horizon API.
 
 ## Active branch and pins
 - Repository: `Katsuraz/Soundify-Horizon-Rust`
