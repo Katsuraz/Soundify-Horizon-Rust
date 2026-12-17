@@ -6,7 +6,7 @@
 //! This smoke test verifies the pinned SDK's local PCM playback path without
 //! bundling or copying any source-mod audio assets.
 
-use mod_api::{ClientHost, ClientTickPostEvent, Hooks, LoopContext, SoundPlay};
+use mod_api::{ClientHost, ClientTickPostEvent, Hooks, LoopContext, PlaySoundEvent};
 use soundify_horizon_core::{Decision, MixerRules};
 use std::sync::OnceLock;
 
@@ -23,43 +23,41 @@ struct Soundify;
 
 #[mod_api::horizon_mod]
 impl Hooks for Soundify {
-    /// `PlaySoundEvent`: runs for every sound the client starts, before the engine's own checks.
-    /// Declared at `crates/horizon-mod-vocab/src/hooks/sound_events.rs` (pinned commit `7ec3f5b`); the
-    /// loop-context parameter order follows the game's own loop-hook tests and the flat target
-    /// `horizon_client_render::sound_engine::hooks::native_play_sound`. Answer fast: this is on the sound path.
-    fn play_sound(
-        &self,
-        _context: &dyn LoopContext,
-        _instance: u64,
-        _starting: bool,
-        _original: &SoundPlay,
-        sound: &mut Option<SoundPlay>,
-    ) {
-        let Some(play) = sound.as_mut() else {
-            return;
+    /// `PlaySoundEvent` (`hooks/sound_events.rs` at Nightly `7ec3f5b`): runs for every sound the client
+    /// starts, and again each tick for a sound that is still playing (`event.starting` tells which), so the
+    /// decision must depend only on the sound itself: it then gives the same answer every time.
+    /// `event.sound` starts as a copy of `event.original`; edit it, or set it to `None` to play nothing.
+    /// The sound path is hot: keep this fast.
+    fn play_sound(&self, _context: &dyn LoopContext, event: &mut PlaySoundEvent<'_>) {
+        let decision = match event.sound.as_ref() {
+            Some(play) => rules().decide(
+                &play.identifier,
+                play.source.index(),
+                play.volume,
+                play.pitch,
+            ),
+            None => return,
         };
-        match rules().decide(
-            &play.identifier,
-            play.source.index(),
-            play.volume,
-            play.pitch,
-        ) {
+        match decision {
             Decision::Keep => {}
-            Decision::Drop => *sound = None,
+            Decision::Drop => *event.sound = None,
             Decision::Edit {
                 identifier,
                 volume,
                 pitch,
             } => {
-                if let Some(identifier) = identifier {
-                    play.identifier = identifier;
+                if let Some(play) = event.sound.as_mut() {
+                    if let Some(identifier) = identifier {
+                        play.identifier = identifier;
+                    }
+                    play.volume = volume;
+                    play.pitch = pitch;
                 }
-                play.volume = volume;
-                play.pitch = pitch;
             }
         }
     }
 
+    #[cfg_attr(not(debug_assertions), allow(unused_variables))]
     fn client_tick_post(
         &self,
         host: &mut dyn ClientHost,

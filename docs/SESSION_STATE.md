@@ -20,7 +20,7 @@
 - Added `src/mixer.rs` to the pure core: `MixerRules::decide` returns Keep, Drop or Edit (volume, pitch, optional replacement identifier) with clamping and config validation. 8 unit tests, all passing with `cargo test --manifest-path src/core/Cargo.toml`.
 - Added a `play_sound` adapter in `src/lib.rs` that applies the decision. Default rules change nothing.
 - Found that `hooks/sound_events.rs` at `7ec3f5b` declares `play_sound` (`PlaySoundEvent`) with a mutable `Option<SoundPlay>`: identifier, volume, pitch, source, position, looping, delay, attenuation and relativeness are editable, and `None` cancels. This answers the open "event identifier replacement" question; `sound_play` (notes only) is the separate live-update hook.
-- Signature `(&self, &dyn LoopContext, instance: u64, starting: bool, original: &SoundPlay, sound: &mut Option<SoundPlay>)` follows the flat target `native_play_sound` and the game's loop-hook tests (`wire_loopback/living_jump_power_hook.rs`). **Not compiled**: no network for the SDK in this environment. If it fails, read the generated `Hooks` trait in `.horizon/sdk/` and fix the adapter only.
+- First build on the launcher (Nightly `7ec3f5b`, Rust 1.99.1) rejected my guessed 6-parameter signature (E0050). The real trait method is `fn play_sound(&self, &dyn LoopContext, &mut PlaySoundEvent<'_>)`; the adapter now uses it, with fields read from the game's own tests. Not yet rebuilt after this fix.
 
 ## Resume checklist
 1. Confirm the newest CI run finishes green.

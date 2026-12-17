@@ -22,17 +22,17 @@ An independently written Rust native mod for Horizon that reproduces the user-vi
 - Native mods are Rust source packed into one `.hmod`; the launcher compiles it on the player's machine against the pinned game. Build: `cargo horizon-mod check`, then `cargo horizon-mod build`. Install into an instance: `horizon-launcher native-build . --instance <name> --trust-native-code`.
 - Java and Fabric mods do not run on Horizon. The old mixin-bundle model, `.hnmod`, `horizon-native.json` and `native-hooks.json` are retired in official main.
 - `play_sound` (`PlaySoundEvent`, `hooks/sound_events.rs`) is the key hook. It runs for every client sound, before the engine's checks. Edit `sound: &mut Option<SoundPlay>`: identifier, source, volume, pitch, position, looping, delay, attenuation, relative; set `None` to cancel. A new identifier is resolved again. Siblings: `play_sound_source`, `play_streaming_source`.
-- Loop-context hooks take `&self, context: &dyn LoopContext`, then flat parameters (see `crates/horizon-mod-wasm/wire-loopback/tests/wire_loopback/living_jump_power_hook.rs`).
+- Loop-context hooks take `&self, context: &dyn LoopContext`, then **one `&mut XxxEvent` struct** (not flat parameters). Read the event's fields from the game's own tests and `hooks.rs` for that hook; do not infer them from the internal `native_*` targets.
 - Other useful hooks for later: `entity_footstep`, `living_jump`, `player_arm_swing`, `container_opened`, `container_click`, `toast_add`, `screen_opening`, `music`, `music_layers`. Host calls: `play_local_sound`, `play_local_pcm`, `sound_source_pause`, `sound_source_stop`.
 - No arbitrary DSP or reverb hook exists; the reverb rows stay Blocked.
 
 ## Status and unknowns
-- **The `play_sound` adapter has never been compiled.** The authoring environment had no network, so the SDK could not be fetched. Its signature is `(&self, &dyn LoopContext, instance: u64, starting: bool, original: &SoundPlay, sound: &mut Option<SoundPlay>)`, inferred from the flat target `native_play_sound` and the loop-hook tests. If the build rejects it, read the generated `Hooks` trait in `.horizon/sdk/` and fix only the adapter.
+- **First launcher build (Nightly `7ec3f5b`, Rust 1.99.1) failed with E0050**: my guessed `play_sound` signature had 6 parameters; the trait has 3. Fixed to `fn play_sound(&self, &dyn LoopContext, &mut PlaySoundEvent<'_>)`. The fixed code has **not been rebuilt yet**; the only SDK-level proof so far is that the core crate and the rest of `lib.rs` reached the compiler. Expect further compile errors until a build passes, and fix each from the compiler text only.
 - Manifest `capabilities = ["registries"]` is the only documented value; an old note says the hook bundle needs a "hooks" capability. Unconfirmed; check the compiler or launcher message.
 - Nothing has run in-game.
 
 ## Next steps, in order
-1. On a machine with the Horizon launcher: `cargo horizon-mod check`, `cargo horizon-mod build`. Fix compile errors from the exact SDK declarations. Do not retry blind.
+1. Rebuild in the launcher (Mods page, Build, or `horizon-launcher native-build`). The build log is `native/build.log` under the launcher's data folder (Windows: `%APPDATA%\horizon-launcher`). Fix any compile error from the exact compiler text.
 2. Open a PR from `sound-play-adapter` into `main` once it builds.
 3. Add config: profiles, validation and persistence (`MixerRules` already has `validate`). Replace `rules()` in `src/lib.rs`, which currently returns no-op defaults.
 4. Map sound events to feature families (footsteps, combat, GUI, inventory, movement, effects) and fill `docs/FEATURE_MATRIX.md`. Start from vanilla identifiers; do not copy the source mod's tables.

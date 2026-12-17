@@ -65,11 +65,12 @@ Pinned hook notes at `crates/horizon-mod-vocab/src/hooks/sound_play.rs` describe
 This is the main path for per-sound gain/pitch and suppression. It is **not** a documented arbitrary DSP or event-identifier replacement interface.
 
 ### `play_sound` (PlaySoundEvent)
-Declared in `crates/horizon-mod-vocab/src/hooks/sound_events.rs` at `7ec3f5b`. Fires at the start of vanilla's `SoundEngine.play`, before the engine's own checks, for every sound the client plays. The game-side target is `horizon_client_render::sound_engine::hooks::native_play_sound(context, instance: u64, starting: bool, original: &SoundPlay, sound: &mut Option<SoundPlay>)`.
-- `original` is the sound as asked for; `sound` starts as a copy. Edit its identifier, source, volume, pitch, position, looping, delay, attenuation or relativeness, or set it to `None` to play nothing.
-- A changed identifier is resolved again with its own weighted pick.
-- Later mods see earlier mods' edits in `sound` and the original in `original`.
-- Client-side only; answer fast.
+Declared in `crates/horizon-mod-vocab/src/hooks/sound_events.rs` at `7ec3f5b`. Fires at the start of vanilla's `SoundEngine.play`, before the engine's own checks, for every sound the client plays, and again each tick for a sound still playing.
+- **Trait signature (confirmed by the launcher's compiler, E0050):** `fn play_sound(&self, context: &dyn LoopContext, event: &mut PlaySoundEvent<'_>)`. The flat `native_play_sound(context, instance, starting, original, sound)` is the game's internal target, not the mod's signature.
+- Fields used by the game's own tests (`horizon-client-render/src/sound_engine/hooks.rs`): `event.instance: u64`, `event.starting: bool` (false on tick refreshes), `event.original` (the sound as asked for, read-only), `event.sound: &mut Option<SoundPlay>` (starts as a copy of `original`).
+- Edit `event.sound`'s identifier, source, volume, pitch, position, looping, delay, attenuation or `relative`, or write `*event.sound = None` to play nothing. A changed identifier is resolved again with its own weighted pick.
+- Because the hook also runs on tick refreshes of a playing sound, an edit must be a pure function of the sound; otherwise the live channel flips between values.
+- Later mods see earlier mods' edits in `event.sound` and the original in `event.original`. Client-side only; keep it fast.
 - Sibling notices: `play_sound_source` (non-streamed sound started on a channel) and `play_streaming_source` (music, records).
 
 ### Source controls

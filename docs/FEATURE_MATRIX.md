@@ -9,7 +9,7 @@ Status values: **Unmapped**, **Investigating**, **Mapped**, **Implemented**, **V
 | Per-sound volume/pitch | Config stores volume/pitch; playback pitch policy | `sound_play` hook can edit base volume/pitch transiently; invalid edits cancel | Mapped |
 
 | Sound cancellation | Mixins alter sound start paths | `sound_play` hook can cancel before subtitles/backend writes | Mapped |
-| Sound replacement | Config contains replacement mappings | The `play_sound` hook (`PlaySoundEvent`, `hooks/sound_events.rs` at `7ec3f5b`) lets a mod edit `sound.identifier`; a new identifier is resolved again with its own weighted pick. Pure policy: `MixerRules::replacements`. Adapter uncompiled | Mapped |
+| Sound replacement | Config contains replacement mappings | The `play_sound` hook (`PlaySoundEvent`, `hooks/sound_events.rs` at `7ec3f5b`) lets a mod edit `sound.identifier`; a new identifier is resolved again with its own weighted pick. Pure policy: `MixerRules::replacements`. Adapter fixed after a failed first build; not yet rebuilt | Mapped |
 | Positional/entity/player playback | Playback helper variants | `SoundPlay::at`, `SoundPlay::ui`, and `SoundRef::set_position` provide local positional/relative playback | Mapped |
 | Delayed playback/stop instance | Playback helper variants | `play_local_sound`/PCM queue delay and `SoundRef` lifecycle controls | Mapped |
 | Source pause/stop | Config includes source behavior | `sound_source_pause`, `sound_source_stop` | Mapped |
