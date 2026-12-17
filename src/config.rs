@@ -35,9 +35,7 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
                 .iter()
                 .position(|source| *source == name)
                 .ok_or("source_gain contains an unknown sound category")?;
-            let gain = value
-                .as_f64()
-                .ok_or("source gains must be numbers")? as f32;
+            let gain = value.as_f64().ok_or("source gains must be numbers")? as f32;
             if !gain.is_finite() || gain < 0.0 {
                 return Err("source gains must be finite and not negative");
             }
@@ -72,13 +70,9 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
                 .as_object()
                 .ok_or("each replacement must be an object")?;
             reject_unknown(fields, &["from", "to"])?;
-            let from = fields
-                .get("from")
-                .and_then(Value::as_str)
+            let from = fields.get("from").and_then(Value::as_str)
                 .ok_or("each replacement needs a string from")?;
-            let to = fields
-                .get("to")
-                .and_then(Value::as_str)
+            let to = fields.get("to").and_then(Value::as_str)
                 .ok_or("each replacement needs a string to")?;
             rules.replacements.push(Replacement {
                 from: from.into(),
