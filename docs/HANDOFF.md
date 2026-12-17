@@ -41,8 +41,8 @@ An independently written Rust native mod for Horizon that reproduces Soundify's 
 ## Next steps
 1. Map vanilla sound identifiers into independently authored feature families.
 2. Add core tests and config examples for each selected family.
-3. Inspect exact pinned SDK support for custom sound asset registration/loading and decoding.
-4. Runtime-test pitch, exact identifier replacement, profile switching and looping.
+3. Run the local asset importer against the user's original archive; inspect its sounds.json and OGG inventory, then author the vanilla-to-Soundify event mapping.
+4. Add a small replacement mapping batch and runtime-test pitch, exact identifier replacement, profile switching, looping, and custom sound audibility.
 5. Inspect exact settings/UI APIs before adding in-game profile controls.
 6. Keep unsupported reverb/DSP explicitly Blocked.
 
