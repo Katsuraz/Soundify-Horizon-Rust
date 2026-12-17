@@ -9,7 +9,7 @@ pub mod playback;
 #[path = "../../reverb.rs"]
 pub mod reverb;
 
-pub use config::{parse_profile_config, parse_rules, ProfileConfig};
+pub use config::{ProfileConfig, parse_profile_config, parse_rules};
 pub use mixer::{Decision, Factor, MixerRules, Replacement};
 pub use playback::{PitchPolicy, PlaybackRequest, SoundId};
 pub use reverb::{EnvironmentProfile, ReverbBlend};
