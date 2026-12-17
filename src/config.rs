@@ -11,7 +11,6 @@ const SOURCES: [&str; SOURCE_COUNT] = [
     "voice", "ui",
 ];
 
-
 const MAX_PROFILES: usize = 16;
 const MAX_PROFILE_NAME_BYTES: usize = 32;
 
