@@ -6,10 +6,10 @@ Status values: **Unmapped**, **Investigating**, **Mapped**, **Implemented**, **V
 |---|---|---|---|
 | Custom PCM playback | SoundPlayback helpers and custom samples | `ClientHost::play_local_pcm`; signed 16-bit interleaved PCM, mono/stereo, 8–192 kHz, returns `SoundRef` | Mapped |
 | Existing sound-event playback | SoundPlayback helpers | `ClientHost::play_local_sound(&SoundPlay, after)` | Mapped |
-| Per-sound volume/pitch | Config stores volume/pitch; playback pitch policy | `sound_play` hook can edit base volume/pitch transiently; invalid edits cancel | Mapped |
+| Per-sound volume/pitch | Config stores volume/pitch; playback pitch policy | `play_sound` adapter applies source gain and identifier-fragment multipliers; on live refresh it recalculates from `event.original` so gains do not compound. Pinned-SDK rebuild and runtime verification pending | Mapped |
 
-| Sound cancellation | Mixins alter sound start paths | `sound_play` hook can cancel before subtitles/backend writes | Mapped |
-| Sound replacement | Config contains replacement mappings | The `play_sound` hook (`PlaySoundEvent`, `hooks/sound_events.rs` at `7ec3f5b`) lets a mod edit `sound.identifier`; a new identifier is resolved again with its own weighted pick. Pure policy: `MixerRules::replacements`. Adapter fixed after a failed first build; not yet rebuilt | Mapped |
+| Sound cancellation | Mixins alter sound start paths | `play_sound` adapter supports fragment-based suppression by setting `event.sound = None`; default rules are no-op until config is connected | Mapped |
+| Sound replacement | Config contains replacement mappings | The `play_sound` hook (`PlaySoundEvent`, `hooks/sound_events.rs` at `7ec3f5b`) lets a mod edit `sound.identifier` on starts; a new identifier is resolved again with its own weighted pick. Pure policy: `MixerRules::replacements`. Adapter exists; pinned-SDK rebuild and runtime verification pending | Mapped |
 | Positional/entity/player playback | Playback helper variants | `SoundPlay::at`, `SoundPlay::ui`, and `SoundRef::set_position` provide local positional/relative playback | Mapped |
 | Delayed playback/stop instance | Playback helper variants | `play_local_sound`/PCM queue delay and `SoundRef` lifecycle controls | Mapped |
 | Source pause/stop | Config includes source behavior | `sound_source_pause`, `sound_source_stop` | Mapped |
