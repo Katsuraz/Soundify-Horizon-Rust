@@ -7,8 +7,9 @@ Status values: **Unmapped**, **Investigating**, **Mapped**, **Implemented**, **V
 | Custom PCM playback | SoundPlayback helpers and custom samples | `ClientHost::play_local_pcm`; signed 16-bit interleaved PCM, mono/stereo, 8–192 kHz, returns `SoundRef` | Mapped |
 | Existing sound-event playback | SoundPlayback helpers | `ClientHost::play_local_sound(&SoundPlay, after)` | Mapped |
 | Per-sound volume/pitch | Config stores volume/pitch; playback pitch policy | `sound_play` hook can edit base volume/pitch transiently; invalid edits cancel | Mapped |
+
 | Sound cancellation | Mixins alter sound start paths | `sound_play` hook can cancel before subtitles/backend writes | Mapped |
-| Sound replacement | Config contains replacement mappings | Hook exposes event identity but documented mutable fields are volume/pitch/cancel; changing event identity not documented. Reissue strategy needs a separate design | Investigating |
+| Sound replacement | Config contains replacement mappings | The `play_sound` hook (`PlaySoundEvent`, `hooks/sound_events.rs` at `7ec3f5b`) lets a mod edit `sound.identifier`; a new identifier is resolved again with its own weighted pick. Pure policy: `MixerRules::replacements`. Adapter uncompiled | Mapped |
 | Positional/entity/player playback | Playback helper variants | `SoundPlay::at`, `SoundPlay::ui`, and `SoundRef::set_position` provide local positional/relative playback | Mapped |
 | Delayed playback/stop instance | Playback helper variants | `play_local_sound`/PCM queue delay and `SoundRef` lifecycle controls | Mapped |
 | Source pause/stop | Config includes source behavior | `sound_source_pause`, `sound_source_stop` | Mapped |

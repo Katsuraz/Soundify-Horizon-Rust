@@ -6,15 +6,60 @@
 //! This smoke test verifies the pinned SDK's local PCM playback path without
 //! bundling or copying any source-mod audio assets.
 
-use mod_api::{ClientHost, ClientTickPostEvent, Hooks};
+use mod_api::{ClientHost, ClientTickPostEvent, Hooks, LoopContext, SoundPlay};
+use soundify_horizon_core::{Decision, MixerRules};
+use std::sync::OnceLock;
 
 pub use soundify_horizon_core as core;
+
+/// The active mixer rules. Defaults change nothing; config loading will replace this later.
+fn rules() -> &'static MixerRules {
+    static RULES: OnceLock<MixerRules> = OnceLock::new();
+    RULES.get_or_init(MixerRules::default)
+}
 
 #[derive(Default)]
 struct Soundify;
 
 #[mod_api::horizon_mod]
 impl Hooks for Soundify {
+    /// `PlaySoundEvent`: runs for every sound the client starts, before the engine's own checks.
+    /// Declared at `crates/horizon-mod-vocab/src/hooks/sound_events.rs` (pinned commit `7ec3f5b`); the
+    /// loop-context parameter order follows the game's own loop-hook tests and the flat target
+    /// `horizon_client_render::sound_engine::hooks::native_play_sound`. Answer fast: this is on the sound path.
+    fn play_sound(
+        &self,
+        _context: &dyn LoopContext,
+        _instance: u64,
+        _starting: bool,
+        _original: &SoundPlay,
+        sound: &mut Option<SoundPlay>,
+    ) {
+        let Some(play) = sound.as_mut() else {
+            return;
+        };
+        match rules().decide(
+            &play.identifier,
+            play.source.index(),
+            play.volume,
+            play.pitch,
+        ) {
+            Decision::Keep => {}
+            Decision::Drop => *sound = None,
+            Decision::Edit {
+                identifier,
+                volume,
+                pitch,
+            } => {
+                if let Some(identifier) = identifier {
+                    play.identifier = identifier;
+                }
+                play.volume = volume;
+                play.pitch = pitch;
+            }
+        }
+    }
+
     fn client_tick_post(
         &self,
         host: &mut dyn ClientHost,

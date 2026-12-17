@@ -64,6 +64,14 @@ Pinned hook notes at `crates/horizon-mod-vocab/src/hooks/sound_play.rs` describe
 
 This is the main path for per-sound gain/pitch and suppression. It is **not** a documented arbitrary DSP or event-identifier replacement interface.
 
+### `play_sound` (PlaySoundEvent)
+Declared in `crates/horizon-mod-vocab/src/hooks/sound_events.rs` at `7ec3f5b`. Fires at the start of vanilla's `SoundEngine.play`, before the engine's own checks, for every sound the client plays. The game-side target is `horizon_client_render::sound_engine::hooks::native_play_sound(context, instance: u64, starting: bool, original: &SoundPlay, sound: &mut Option<SoundPlay>)`.
+- `original` is the sound as asked for; `sound` starts as a copy. Edit its identifier, source, volume, pitch, position, looping, delay, attenuation or relativeness, or set it to `None` to play nothing.
+- A changed identifier is resolved again with its own weighted pick.
+- Later mods see earlier mods' edits in `sound` and the original in `original`.
+- Client-side only; answer fast.
+- Sibling notices: `play_sound_source` (non-streamed sound started on a channel) and `play_streaming_source` (music, records).
+
 ### Source controls
 `SoundSource` values in pinned `client/types.rs`: Master, Music, Records, Weather, Blocks, Hostile, Neutral, Players, Ambient, Voice, Ui.
 
