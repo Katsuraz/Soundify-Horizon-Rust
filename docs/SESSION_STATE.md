@@ -37,6 +37,8 @@
 - Added parser tests for all rule types, defaults and invalid input; wired the parser into the pure-core crate.
 - Registered `config/soundify_horizon_rust/sounds.json` as a client config. `config_loading` and `config_reloading` apply valid rules to a shared `RwLock<MixerRules>`; invalid reloads leave the last valid rules active.
 - Added `docs/CONFIGURATION.md` with the JSON schema and example. Updated README, feature matrix and build plan.
+- Bounded each rule family to 256 entries and each match/replacement string to 256 bytes so a local config cannot make the per-sound hook unbounded; added an oversized-input rejection test.
+- GitHub Actions run `50066252098` passed formatting and all pure-core tests for the bounded parser after runner-side rustfmt; the normal strict-format workflow is being rechecked on the committed formatted source.
 - CI is running for the new parser and adapter changes. No local Rust toolchain is available here; native SDK compile/package and in-game reload behavior remain unverified.
 - Named profiles, profile switching, in-game editor and config error reporting are still pending.
 
