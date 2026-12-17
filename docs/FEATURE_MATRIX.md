@@ -19,7 +19,7 @@ Status values: **Unmapped**, **Investigating**, **Mapped**, **Implemented**, **V
 | Combat/projectile | Source class and mixin inventory | Can observe/cancel/edit sound starts; event-to-feature mapping still required | Investigating |
 | Inventory/crafting/GUI | Source class and mixin inventory | `play_local_sound` and `sound_play` hook; event mapping still required | Investigating |
 | Movement/equipment | Source class and mixin inventory | `sound_play` hook and client hooks; event mapping still required | Investigating |
-| Profiles/config UI/keybind | Source config/client entrypoint | Client JSON config registration and hot reload implemented; named profiles, in-game editor and keybinds remain pending | Implemented |
+| Profiles/config UI/keybind | Source config/client entrypoint | Client JSON config, hot reload, up to 16 named profiles, and file-based active-profile selection implemented; in-game editor and keybinds remain pending | Implemented |
 | Network/chat/BedWars | Source class and mixin inventory | Not yet mapped | Unmapped |
 
 Do not promote a row to Implemented until code and tests exist. Do not promote to Verified without a pinned-Nightly runtime test.
