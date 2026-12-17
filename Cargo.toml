@@ -1,13 +1,10 @@
 [package]
-name = "soundify-horizon-core"
+name = "mod-soundify_horizon_rust"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-description = "Clean-room behavior primitives for a Soundify-inspired Horizon native mod"
-
-[lib]
-path = "src/lib.rs"
+description = "Clean-room Soundify-inspired native mod for Horizon"
 
 [dependencies]
-
-[dev-dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+soundify-horizon-core = { path = "src/core" }
