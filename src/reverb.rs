@@ -41,8 +41,7 @@ impl ReverbBlend {
     pub fn validate(self) -> Result<Self, &'static str> {
         self.air.validate()?;
         self.water.validate()?;
-        if !self.transition_seconds.is_finite()
-            || !(0.05..=3.0).contains(&self.transition_seconds)
+        if !self.transition_seconds.is_finite() || !(0.05..=3.0).contains(&self.transition_seconds)
         {
             return Err("transition must be within 0.05..=3.0 seconds");
         }
