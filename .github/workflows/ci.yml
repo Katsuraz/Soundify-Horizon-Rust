@@ -13,16 +13,6 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt
-      - name: Generate rustfmt reference files
-        run: |
-          cargo fmt --manifest-path src/core/Cargo.toml
-          mkdir -p /tmp/rustfmt-core
-          cp src/config.rs src/core/src/lib.rs src/mixer.rs src/playback.rs src/reverb.rs /tmp/rustfmt-core/
-      - name: Upload rustfmt reference
-        uses: actions/upload-artifact@v4
-        with:
-          name: rustfmt-profiles
-          path: /tmp/rustfmt-core/
       - name: Check core formatting
         run: cargo fmt --manifest-path src/core/Cargo.toml -- --check
       - name: Test pure Rust core
