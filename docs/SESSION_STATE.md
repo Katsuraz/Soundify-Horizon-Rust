@@ -43,7 +43,7 @@
 - Added validated named profiles: up to 16 profiles, with 1-32 character ASCII names and an `active_profile` selector. Existing single-profile JSON remains backward-compatible as the `default` profile.
 - Updated the native adapter to use the selected profile immediately on config load/reload; changing `active_profile` and saving switches setups without restarting.
 - Added parser tests for profile selection, legacy migration and invalid profile data. Updated configuration guide, README, build plan and feature matrix.
-- The in-progress GitHub CI run `50066929497` passed formatting and pure-core tests after runner-side rustfmt; formatted source was then committed and the temporary diagnostic CI steps removed. A fresh strict CI run is pending.
+- GitHub Actions run `50067297998` passed strict formatting and all pure-core tests on the committed named-profile implementation. Temporary rustfmt diagnostic workflow steps were removed.
 - In-game profile selector/editor, import/export UX and config error reporting are still pending.
 
 ## Resume checklist
