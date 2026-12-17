@@ -2,39 +2,59 @@
 
 A clean-room, behavior-level Rust port of Soundify for Horizon's native mod API.
 
-> **Status: reverse-engineering and API-mapping phase.** This repository is not yet a working Soundify replacement. Do not install it as a mod until a release is explicitly marked playable.
+> **Status: native mod skeleton + tested pure-Rust audio core.** This is not yet a complete Soundify replacement. The first native slice is a debug-only PCM diagnostic tone; the full sound behavior is still being mapped and implemented.
 
 ## Target
-- Game: Minecraft 26.3 as hosted by Horizon
-- Horizon Nightly: `Nightly 2026-12-13`
-- Game source commit: `7ec3f5b`
+- Game: Minecraft 26.3
+- Horizon Nightly: 2026-12-13
+- Game source commit: `7ec3f5b46c2cd06bff377e8080bffef3e7edff19`
 - Exact-build Mod SDK: `sdk-7ec3f5b46c2cd06bff377e8080bffef3e7edff19`
-- Launcher app version is separate from the game Nightly and is not the compatibility pin.
+- Pinned horizon-mixins tool source: `e59da9094f0c2fdda6c627fe9eff22dec6a906f0`
 
-The official release page is the source of truth. If a newer Nightly appears, update the pin only after obtaining its matching SDK manifest and verifying its asset checksums.
+The launcher app version is separate from the game Nightly. Recheck the official release index before changing any pins.
 
 ## Clean-room boundary
-The supplied Fabric archive is marked All Rights Reserved. This project may document observable behavior, metadata, and independently derived feature requirements. It must not commit the original archive, extracted audio/assets, decompiled Java source, or bundled third-party binaries. Rust implementation must be independently authored against Horizon's public native API.
+The supplied Fabric archive is marked All Rights Reserved. This project may document observable behavior, metadata, and independently derived feature requirements. It must not commit the original archive, extracted audio/assets, decompiled Java source, or bundled third-party binaries. Rust implementation is independently authored against Horizon's public native API.
 
-## Current known source profile
-- Fabric mod id: `soundify-reborn`, version `1.4.1`
+## What is in the repo
+- `horizon-mod.toml`: native Horizon package and exact Nightly pins.
+- `src/lib.rs`: native mod entrypoint using `mod_api::Hooks`.
+- `src/core/`: pure Rust audio domain crate, testable without the game SDK.
+- `docs/reverse-engineering/`: source inventory and high-level behavior notes.
+- `docs/HORIZON_API_MAP.md`: verified audio API declarations and limitations.
+- `agents/` and `AGENTS.md`: specialized agent roles and workflow.
+
+## Source profile
+- Fabric mod id/version: `soundify-reborn` / `1.4.1`
 - Minecraft target: `~26.3`; Java requirement: `>=25`
 - Client entrypoint: `com.soundify.client.SoundifyClient`
-- Client Mixin configuration: `soundify-reborn.client.mixins.json`
-- 379 classes under `com/soundify/`; 108 declared client Mixins
-- 978 sound resource files and a sound catalog
-- Major behavior areas include custom playback, replacement/volume/pitch, environmental audio and reverb, footsteps/blocks, combat/projectiles, inventory/crafting, GUI/input, movement/equipment, profiles and configuration.
+- Client Mixin config: `soundify-reborn.client.mixins.json`
+- 379 classes, 108 declared client Mixins, 978 sound resource files.
 
-Counts above describe the inspected archive, not files included in this repository.
+Counts describe the inspected archive; proprietary assets and source are not included.
 
-## Build direction
-1. Verify the exact Nightly SDK and extract its supported native-mod surface.
-2. Map each source behavior to a supported Horizon hook; mark unsupported or uncertain items explicitly.
-3. Build a small Rust native-mod skeleton and prove it loads before implementing features.
-4. Implement audio primitives and configuration independently.
-5. Add feature groups incrementally with tests and runtime smoke checks.
+## Build
+The Horizon launcher supplies the pinned SDK and compiler. From this project folder, use:
+```sh
+cargo horizon-mod check
+cargo horizon-mod build
+```
+This creates `target/horizon-mod/soundify_horizon_rust.hmod`. To build/install the native code into an instance:
+```sh
+horizon-launcher native-build . --instance <instance> --trust-native-code
+```
+Native mods run with the user's rights and require explicit native-code trust. See [native build notes](docs/NATIVE_MOD_SETUP.md).
 
-See [PROJECT_STATE](docs/PROJECT_STATE.md), [BUILD_PLAN](docs/BUILD_PLAN.md), [FEATURE_MATRIX](docs/FEATURE_MATRIX.md), and [AGENTS](AGENTS.md).
+The pure core can be tested independently:
+```sh
+cargo test --manifest-path src/core/Cargo.toml
+```
 
-## Development
-The build must fail closed if the SDK pin does not match the configured game commit. No guessed ABI, hook names, or package manifest fields are allowed. CI should verify formatting, tests, and SDK metadata before producing an artifact.
+## Development order
+1. Prove the native package loads on the exact pinned Nightly.
+2. Complete the `sound_play` event adapter and config model.
+3. Implement per-sound volume/pitch, sound suppression, and replacement strategy.
+4. Implement resource-backed and custom PCM playback.
+5. Map remaining feature families; mark unsupported DSP/reverb honestly.
+
+See [PROJECT_STATE](docs/PROJECT_STATE.md), [BUILD_PLAN](docs/BUILD_PLAN.md), [FEATURE_MATRIX](docs/FEATURE_MATRIX.md), and [HORIZON_API_MAP](docs/HORIZON_API_MAP.md).
