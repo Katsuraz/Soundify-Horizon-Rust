@@ -9,7 +9,7 @@
 use mod_api::{
     ClientHost, ClientTickPostEvent, ConfigKind, Hooks, HostSide, LoopContext, PlaySoundEvent,
 };
-use soundify_horizon_core::{Decision, MixerRules};
+use soundify_horizon_core::{Decision, ProfileConfig};
 use std::sync::{OnceLock, RwLock};
 
 pub use soundify_horizon_core as core;
@@ -19,16 +19,24 @@ const CONFIG_FILE: &str = "soundify_horizon_rust/sounds.json";
 const DEFAULT_CONFIG: &str = "{}";
 
 /// The active mixer rules. A bad reload never replaces the last valid configuration.
-fn rules() -> &'static RwLock<MixerRules> {
-    static RULES: OnceLock<RwLock<MixerRules>> = OnceLock::new();
-    RULES.get_or_init(|| RwLock::new(MixerRules::default()))
+fn rules() -> &'static RwLock<ProfileConfig> {
+    static RULES: OnceLock<RwLock<ProfileConfig>> = OnceLock::new();
+    RULES.get_or_init(|| {
+        RwLock::new(ProfileConfig {
+            active_profile: "default".into(),
+            profiles: std::collections::BTreeMap::from([(
+                "default".into(),
+                soundify_horizon_core::MixerRules::default(),
+            )]),
+        })
+    })
 }
 
 fn apply_config(config: &mod_api::ConfigFile) {
     if config.mod_id != MOD_ID || config.file != CONFIG_FILE {
         return;
     }
-    let Ok(parsed) = soundify_horizon_core::parse_rules(&config.text) else {
+    let Ok(parsed) = soundify_horizon_core::parse_profile_config(&config.text) else {
         return;
     };
     if let Ok(mut active) = rules().write() {
@@ -85,12 +93,15 @@ impl Hooks for Soundify {
             &event.original
         };
         let decision = match rules().read() {
-            Ok(active) => active.decide(
-                &base.identifier,
-                base.source.index(),
-                base.volume,
-                base.pitch,
-            ),
+            Ok(active) => match active.active_rules() {
+                Some(profile) => profile.decide(
+                    &base.identifier,
+                    base.source.index(),
+                    base.volume,
+                    base.pitch,
+                ),
+                None => return,
+            },
             Err(_) => return,
         };
         match decision {
