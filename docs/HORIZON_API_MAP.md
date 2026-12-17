@@ -87,8 +87,20 @@ Pausing/stopping is client-local and applies at the next audio update. Source pa
 | Edit/cancel sound starts | `sound_play` hook notes | Verified at behavior level; exact event struct signature still to record |
 | Arbitrary per-source DSP/reverb | Hook notes explicitly say no reverb/DSP | Unavailable through this hook |
 | Change event identifier in-place | Not documented among mutable fields | Unknown |
-| Resource-pack replacement integration | Not inspected | Unknown |
+| Resource-pack sound assets | Native mod content reader, external JAR asset layers, sounds.json merger and Ogg/Vorbis decoder inspected at the pinned commit | Verified for passive resource loading; original archive staging and audible replacement remain pending |
 | Config persistence and UI | Some API surfaces identified; package wiring pending | Investigating |
+
+### Custom sound resources and external JAR layers
+
+At the pinned commit:
+- Native mod resources load through the same content reader as content mods.
+- A mod's assets use assets/<namespace>/... paths; sounds.json is merged across resource layers.
+- The audio backend resolves the selected sound file from assets/<namespace>/<path> and decodes Ogg/Vorbis.
+- play_local_sound accepts a registered resource event ID; play_local_pcm remains available for generated/decoded samples.
+- Native mods may declare ordered [[jar]] asset layers. The cargo-horizon-mod use-jar command records the source JAR's id, version and SHA-512, stages its bytes in the local Horizon home, and can limit loading to selected asset prefixes with --take.
+- External JAR layers expose passive assets/data only. Java classes and the source JAR's own pack metadata do not run or load. The JAR bytes are not copied into the .hmod.
+
+Soundify's observed asset namespace is soundify-reborn, with custom event IDs under soundify-reborn:custom_replacement_events/. The repository now contains tools/prepare_soundify_assets.py and docs/SOUND_ASSET_PIPELINE.md for validating and staging only assets/soundify-reborn from the user's local original archive. This has not yet been run against the archive or heard in-game.
 
 ## SDK artifact identities
 Official GitHub release metadata:
