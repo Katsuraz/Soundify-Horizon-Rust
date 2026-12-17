@@ -5,6 +5,7 @@ description = "Clean-room Soundify-inspired audio mod for Horizon"
 authors = ["Katsuraz"]
 api = "0.2"
 side = "client"
+capabilities = ["registries"]
 
 [native]
 game = "26.3"
