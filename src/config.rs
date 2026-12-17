@@ -2,6 +2,9 @@
 use crate::mixer::{Factor, MixerRules, Replacement, SOURCE_COUNT};
 use serde_json::{Map, Value};
 
+const MAX_RULES_PER_KIND: usize = 256;
+const MAX_MATCH_BYTES: usize = 256;
+
 const SOURCES: [&str; SOURCE_COUNT] = [
     "master", "music", "records", "weather", "blocks", "hostile", "neutral", "players", "ambient",
     "voice", "ui",
@@ -36,6 +39,9 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
 
     if let Some(value) = object.get("muted") {
         let entries = value.as_array().ok_or("muted must be an array")?;
+        if entries.len() > MAX_RULES_PER_KIND {
+            return Err("too many muted fragments");
+        }
         rules.muted = entries
             .iter()
             .map(|entry| {
@@ -45,6 +51,9 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
                     .ok_or("muted entries must be strings")
             })
             .collect::<Result<_, _>>()?;
+        if rules.muted.iter().any(|fragment| fragment.len() > MAX_MATCH_BYTES) {
+            return Err("muted fragments are too long");
+        }
     }
 
     if let Some(value) = object.get("loudness") {
@@ -56,6 +65,9 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
 
     if let Some(value) = object.get("replacements") {
         let entries = value.as_array().ok_or("replacements must be an array")?;
+        if entries.len() > MAX_RULES_PER_KIND {
+            return Err("too many replacements");
+        }
         for entry in entries {
             let fields = entry
                 .as_object()
@@ -69,6 +81,9 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
                 .get("to")
                 .and_then(Value::as_str)
                 .ok_or("each replacement needs a string to")?;
+            if from.len() > MAX_MATCH_BYTES || to.len() > MAX_MATCH_BYTES {
+                return Err("replacement identifiers are too long");
+            }
             rules.replacements.push(Replacement {
                 from: from.into(),
                 to: to.into(),
@@ -85,6 +100,9 @@ fn parse_factors(value: &Value, name: &str) -> Result<Vec<Factor>, &'static str>
         "pitch" => "pitch must be an array",
         _ => "loudness must be an array",
     })?;
+    if entries.len() > MAX_RULES_PER_KIND {
+        return Err("too many sound factors");
+    }
 
     entries
         .iter()
@@ -95,6 +113,9 @@ fn parse_factors(value: &Value, name: &str) -> Result<Vec<Factor>, &'static str>
                 .get("fragment")
                 .and_then(Value::as_str)
                 .ok_or("each factor needs a string fragment")?;
+            if fragment.len() > MAX_MATCH_BYTES {
+                return Err("sound match fragments are too long");
+            }
             let factor = fields
                 .get("factor")
                 .and_then(Value::as_f64)
@@ -157,6 +178,7 @@ mod tests {
             r#"{"loudness":[{"fragment":"x","factor":0}]}"#,
             r#"{"pitch":[{"fragment":"","factor":1}]}"#,
             r#"{"replacements":[{"from":"x"}]}"#,
+            r#"{"muted":["abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz"]}"#,
             r#"{"typo":true}"#,
             r#"[]"#,
             "not json",
