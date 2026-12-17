@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 
 ASSET_PREFIX = "assets/soundify-reborn/"
@@ -28,6 +28,12 @@ def inspect_archive(path: Path) -> tuple[bool, str, int, int]:
             names = set(archive.namelist())
             if SOUNDS_JSON not in names:
                 return False, f"missing {SOUNDS_JSON}", 0, 0
+            try:
+                metadata = json.loads(archive.read("fabric.mod.json"))
+            except (KeyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                return False, f"missing or invalid fabric.mod.json: {exc}", 0, 0
+            if metadata.get("id") != "soundify-reborn":
+                return False, "fabric.mod.json does not declare id soundify-reborn", 0, 0
             oggs = {n for n in names if n.startswith(ASSET_PREFIX + "sounds/") and n.lower().endswith(".ogg")}
             if not oggs:
                 return False, "no OGG files under assets/soundify-reborn/sounds/", 0, 0
@@ -46,9 +52,11 @@ def inspect_archive(path: Path) -> tuple[bool, str, int, int]:
                     name = value.get("name")
                     if isinstance(name, str) and sound_type != "event":
                         refs.add(name)
-                    for key, child in value.items():
-                        if key != "name":
-                            visit(child)
+                    # Do not treat metadata such as type, volume, pitch or stream
+                    # as resource identifiers.
+                    nested = value.get("sounds")
+                    if nested is not None:
+                        visit(nested)
                 elif isinstance(value, str):
                     # Sound entries may be shorthand strings in a "sounds" array.
                     refs.add(value)
