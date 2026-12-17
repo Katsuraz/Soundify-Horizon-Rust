@@ -1,6 +1,7 @@
 //! JSON config decoding for user-editable mixer rules.
 use crate::mixer::{Factor, MixerRules, Replacement, SOURCE_COUNT};
 use serde_json::{Map, Value};
+use std::collections::BTreeMap;
 
 const MAX_RULES_PER_KIND: usize = 256;
 const MAX_MATCH_BYTES: usize = 256;
@@ -9,6 +10,82 @@ const SOURCES: [&str; SOURCE_COUNT] = [
     "master", "music", "records", "weather", "blocks", "hostile", "neutral", "players", "ambient",
     "voice", "ui",
 ];
+
+
+const MAX_PROFILES: usize = 16;
+const MAX_PROFILE_NAME_BYTES: usize = 32;
+
+/// A validated collection of named sound setups.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ProfileConfig {
+    pub active_profile: String,
+    pub profiles: BTreeMap<String, MixerRules>,
+}
+
+impl ProfileConfig {
+    /// Returns the selected profile. Parsing guarantees that it exists.
+    pub fn active_rules(&self) -> Option<&MixerRules> {
+        self.profiles.get(&self.active_profile)
+    }
+}
+
+/// Parse either the original single-profile document or the named-profile format.
+///
+/// Keeping the original format readable avoids breaking existing user configs.
+pub fn parse_profile_config(input: &str) -> Result<ProfileConfig, &'static str> {
+    let root: Value = serde_json::from_str(input).map_err(|_| "config must be valid JSON")?;
+    let object = root.as_object().ok_or("config root must be an object")?;
+
+    if !object.contains_key("profiles") {
+        return Ok(ProfileConfig {
+            active_profile: "default".into(),
+            profiles: BTreeMap::from([("default".into(), parse_rules(input)?)]),
+        });
+    }
+
+    reject_unknown(object, &["active_profile", "profiles"])?;
+    let active_profile = object
+        .get("active_profile")
+        .and_then(Value::as_str)
+        .ok_or("active_profile must be a profile name")?;
+    validate_profile_name(active_profile)?;
+
+    let entries = object
+        .get("profiles")
+        .and_then(Value::as_object)
+        .ok_or("profiles must be an object")?;
+    if entries.is_empty() || entries.len() > MAX_PROFILES {
+        return Err("profiles must contain between 1 and 16 profiles");
+    }
+
+    let mut profiles = BTreeMap::new();
+    for (name, value) in entries {
+        validate_profile_name(name)?;
+        let encoded = serde_json::to_string(value).map_err(|_| "profile could not be encoded")?;
+        profiles.insert(name.clone(), parse_rules(&encoded)?);
+    }
+
+    if !profiles.contains_key(active_profile) {
+        return Err("active_profile does not exist");
+    }
+
+    Ok(ProfileConfig {
+        active_profile: active_profile.into(),
+        profiles,
+    })
+}
+
+fn validate_profile_name(name: &str) -> Result<(), &'static str> {
+    if name.is_empty()
+        || name.len() > MAX_PROFILE_NAME_BYTES
+        || !name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
+    {
+        return Err("profile names must be 1-32 ASCII letters, numbers, '_' or '-'");
+    }
+    Ok(())
+}
 
 /// Parse a Soundify mixer JSON document and validate every rule before use.
 ///
@@ -171,6 +248,44 @@ mod tests {
     fn missing_fields_keep_safe_defaults() {
         let rules = parse_rules("{}").unwrap();
         assert_eq!(rules, MixerRules::default());
+    }
+
+    #[test]
+    fn parses_and_selects_named_profiles() {
+        let config = parse_profile_config(
+            r#"{
+                "active_profile": "cinematic",
+                "profiles": {
+                    "cinematic": {"source_gain": {"music": 0.8}},
+                    "minimal": {"muted": ["minecraft:entity.bat.ambient"]}
+                }
+            }"#,
+        )
+        .unwrap();
+        assert_eq!(config.active_profile, "cinematic");
+        assert_eq!(config.profiles.len(), 2);
+        assert_eq!(config.active_rules().unwrap().source_gain[1], 0.8);
+        assert!(config.active_rules().unwrap().muted.is_empty());
+    }
+
+    #[test]
+    fn legacy_config_becomes_default_profile() {
+        let config = parse_profile_config(r#"{"source_gain":{"blocks":0.6}}"#).unwrap();
+        assert_eq!(config.active_profile, "default");
+        assert_eq!(config.active_rules().unwrap().source_gain[4], 0.6);
+    }
+
+    #[test]
+    fn rejects_invalid_profile_selection_and_names() {
+        for input in [
+            r#"{"active_profile":"missing","profiles":{"default":{}}}"#,
+            r#"{"active_profile":"bad name","profiles":{"bad name":{}}}"#,
+            r#"{"active_profile":"default","profiles":{}}"#,
+            r#"{"active_profile":"default","profiles":{"default":{"unknown":1}}}"#,
+            r#"{"active_profile":"default","profiles":{"default":{},"a":{},"b":{},"c":{},"d":{},"e":{},"f":{},"g":{},"h":{},"i":{},"j":{},"k":{},"l":{},"m":{},"n":{},"o":{},"p":{}}}"#,
+        ] {
+            assert!(parse_profile_config(input).is_err(), "accepted {input}");
+        }
     }
 
     #[test]
