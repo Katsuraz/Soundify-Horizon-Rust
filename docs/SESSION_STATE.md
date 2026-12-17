@@ -1,5 +1,7 @@
 # Session state
 
+**New AI: read [HANDOFF.md](HANDOFF.md) first.**
+
 ## 2026-12-17
 - Created private repository `Katsuraz/Soundify-Horizon-Rust`.
 - Pinned target to official Horizon Nightly 2026-12-13, game commit `7ec3f5b46c2cd06bff377e8080bffef3e7edff19`.
