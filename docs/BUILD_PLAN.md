@@ -23,16 +23,16 @@
 - [ ] Config schema, validation, profiles, migration, and persistence.
 - [ ] Resource identifiers and replacement resolver.
 - [ ] Audio-thread-safe event/state design.
-- [ ] Exact `sound_play` event signature and subscription requirements.
+- [x] Exact `play_sound` event signature and subscription requirements, verified at pinned commit `7ec3f5b`.
 **Gate:** unit tests and verified API adapter.
 
 ## P3 — First user-visible vertical slice
-- [ ] Implement per-sound volume and pitch through `sound_play`.
-- [ ] Implement sound suppression/cancellation with event filters.
-- [ ] Determine a safe replacement strategy without assuming event-id mutation.
+- [x] Implement source and identifier-fragment volume/pitch rules through the `play_sound` adapter (pinned-SDK rebuild pending).
+- [x] Implement fragment-based sound suppression/cancellation in the pure policy and adapter (config connection pending).
+- [x] Implement start-time identifier replacement through the documented `PlaySoundEvent` identifier field (pinned-SDK rebuild pending).
 - [ ] Add config persistence and default profile.
 - [ ] Runtime test on pinned Nightly.
-**Gate:** expected sound behavior, no crash, config survives restart.
+**Gate:** pinned-SDK build succeeds, expected sound behavior is runtime-tested, no crash, config survives restart.
 
 ## P4 — Custom playback and environmental audio
 - [ ] Resource-backed sound loading and replacement.
