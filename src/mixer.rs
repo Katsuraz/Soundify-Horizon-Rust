@@ -228,6 +228,26 @@ mod tests {
     }
 
     #[test]
+    fn decisions_are_stable_when_recomputed_from_the_unedited_baseline() {
+        let mut rules = MixerRules::default();
+        rules.source_gain[4] = 0.5;
+        rules.pitch.push(factor("step", 1.25));
+
+        let first = rules.decide("minecraft:block.stone.step", 4, 1.0, 1.0);
+        let next_refresh = rules.decide("minecraft:block.stone.step", 4, 1.0, 1.0);
+
+        assert_eq!(first, next_refresh);
+        assert_eq!(
+            first,
+            Decision::Edit {
+                identifier: None,
+                volume: 0.5,
+                pitch: 1.25,
+            }
+        );
+    }
+
+    #[test]
     fn unknown_source_index_is_unity_gain() {
         let rules = MixerRules::default();
         assert_eq!(rules.decide("a:b", 99, 1.0, 1.0), Decision::Keep);
