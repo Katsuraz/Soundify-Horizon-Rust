@@ -37,8 +37,11 @@
 **Gate:** core mixer slice is implemented and basic volume/mute/reload behavior passes in Horizon.
 
 ## P4 — Custom playback and environmental audio
-- [ ] Inspect pinned API for resource-backed sound registration/loading.
-- [ ] Determine supported PCM decoding formats and implement a clean-room asset pipeline.
+- [x] Inspect pinned API for resource-backed sound registration/loading, resource-layer merging, and Ogg/Vorbis decoding.
+- [x] Add a local external-JAR importer that stages only assets/soundify-reborn without copying proprietary bytes into Git or the .hmod.
+- [ ] Run importer against the original archive; audit sounds.json and validate all referenced OGG files.
+- [ ] Author vanilla-to-Soundify event mappings from verified resource and behavior evidence.
+- [ ] Add a small replacement batch with safe fallback when an imported event is unavailable.
 - [ ] Determine whether any supported API permits per-source DSP.
 - [ ] If global reverb is unavailable, document a custom-PCM-only fallback instead of faking parity.
 - [ ] Add performance and edge-case tests.
