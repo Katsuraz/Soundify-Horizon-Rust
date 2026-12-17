@@ -53,6 +53,6 @@ All fields are optional. Omitted values keep their defaults.
 - `pitch`: identifier fragments and positive pitch multipliers.
 - `replacements`: exact sound identifier mappings. Replacement applies when a sound starts.
 
-Matching for `muted`, `loudness` and `pitch` is case-sensitive substring matching. Multiple matching multipliers are multiplied together. The adapter clamps volume to 0–2 and pitch to 0.5–2.
+Matching for `muted`, `loudness` and `pitch` is case-sensitive substring matching. Multiple matching multipliers are multiplied together. Each rule list is limited to 256 entries and each match or replacement identifier to 256 bytes to keep the hot sound hook bounded. The adapter clamps volume to 0–2 and pitch to 0.5–2.
 
 This is the first configuration slice, not the final profile editor. Named profiles, import/export, and an in-game configuration UI are still planned. The native SDK build and runtime reload test are also still pending.
