@@ -1,0 +1,13 @@
+/target
+/dist
+*.hmod
+*.jar
+*.zip
+*.tar
+*.tar.gz
+*.tar.xz
+*.dll
+*.so
+*.dylib
+.env
+.DS_Store
