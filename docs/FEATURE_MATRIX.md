@@ -6,9 +6,11 @@ Status values: **Unmapped**, **Investigating**, **Mapped**, **Implemented**, **V
 |---|---|---|---|
 | Custom PCM playback | Playback helper behavior | `ClientHost::play_local_pcm`; signed 16-bit interleaved PCM, mono/stereo, supported sample rates. Diagnostic tone is present but user could not confirm hearing it | Mapped |
 | Existing sound-event playback | Playback helper behavior | `ClientHost::play_local_sound(&SoundPlay, after)` | Mapped |
-| Per-sound volume/pitch | Configurable source and identifier rules | `play_sound` adapter applies source gain and identifier-fragment multipliers from validated live JSON config; refresh uses `event.original` to avoid compounding. Native build and basic mod loading pass; configured rule not yet tested in-game | Implemented |
-| Sound cancellation | Sound suppression behavior | `play_sound` adapter supports fragment-based suppression by setting `event.sound = None`; config connection implemented, targeted runtime test pending | Implemented |
-| Sound replacement | Sound identifier replacement behavior | `play_sound` applies exact identifier replacements on starts from live JSON config; targeted runtime test pending | Implemented |
+| Per-sound volume/pitch | Configurable source and identifier rules | Source gain/volume adjustment through live JSON config confirmed in Horizon; pitch-specific rule still needs its own targeted test | Verified (volume) |
+| Sound cancellation | Sound suppression behavior | Specific sound muting through live JSON config confirmed in Horizon | Verified |
+| Config reload | Persistent client config | Saving config changes applies without restarting Minecraft, confirmed in Horizon | Verified |
+| Sound replacement | Sound identifier replacement behavior | Exact identifier replacements apply on starts; targeted runtime test pending | Implemented |
+| Named profiles | Profile config behavior | Up to 16 profiles and active-profile selection in JSON; runtime profile switching not individually confirmed | Implemented |
 | Positional/entity/player playback | Positional playback behavior | `SoundPlay::at`, `SoundPlay::ui`, and `SoundRef::set_position` provide local positional/relative playback | Mapped |
 | Delayed playback/stop instance | Delayed playback behavior | `play_local_sound`/PCM queue delay and `SoundRef` lifecycle controls | Mapped |
 | Source pause/stop | Source behavior | `sound_source_pause`, `sound_source_stop` | Mapped |
@@ -21,4 +23,4 @@ Status values: **Unmapped**, **Investigating**, **Mapped**, **Implemented**, **V
 | Profiles/config UI/keybind | Config/profile behavior | Client JSON config, hot reload, up to 16 named profiles, file-based active-profile selection implemented; in-game editor and keybinds remain pending | Implemented |
 | Network/chat/BedWars | Network-driven sound behavior | Not yet mapped | Unmapped |
 
-The first in-game smoke test confirms that Horizon loads the mod, normal audio remains functional, and no crash was observed. It does not verify configured mixer behavior. Do not promote any feature row to **Verified** without a targeted in-game test.
+The user-confirmed runtime tests cover volume adjustment, specific sound muting, config reload without restart, normal audio continuity, and basic stability. They do not verify pitch, exact replacement, profile switching, custom PCM audibility, or full Soundify parity.
