@@ -13,9 +13,9 @@ An independently written Rust native mod for Horizon that reproduces the user-vi
 - Update `docs/FEATURE_MATRIX.md` and `docs/SESSION_STATE.md` with every feature change. Do not mark Implemented without tests, or Verified without an in-game run.
 
 ## Where things are
-- Repo: `Katsuraz/Soundify-Horizon-Rust` (private). `main` is the owner's skeleton. **Open branch `sound-play-adapter`** (commit `80ee322`) holds this session's work; no PR opened yet. CI passed on it, but CI tests only `src/core`.
-- `src/core` plus `src/mixer.rs`, `src/playback.rs`, `src/reverb.rs`: pure Rust, 12 tests pass.
-- `src/lib.rs`: native entrypoint. Has the `play_sound` adapter and a debug-only 440 Hz diagnostic tone.
+- Repo: `Katsuraz/Soundify-Horizon-Rust` (private). `main` is the owner's skeleton. **Open branch `sound-play-adapter`** holds the active work; no PR opened yet. The current source includes live JSON config and named profiles. `main` remains untouched. CI passed on it, but CI tests only `src/core`.
+- `src/core` plus `src/config.rs`, `src/mixer.rs`, `src/playback.rs`, `src/reverb.rs`: pure Rust. GitHub Actions run `50067297998` passed formatting and all pure-core tests after named-profile support.
+- `src/lib.rs`: native entrypoint. Has the `play_sound` adapter, client config registration/load/reload, selected-profile mixer and a debug-only 440 Hz diagnostic tone.
 - Official game source (read-only reference): `horizon-rust/horizon`, tag `nightly-source/2026-12-13-7ec3f5b`. Hooks live in `crates/horizon-mod-vocab/src/hooks/`, host methods in `crates/horizon-mod-vocab/src/host/`, the modding book in `docs/modding/src/`.
 
 ## Horizon facts that matter
