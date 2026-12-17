@@ -28,14 +28,23 @@
 - Fixed `src/lib.rs`: starts use the current `event.sound` so earlier listeners' edits are respected; live refreshes calculate multipliers from `event.original`, preventing source gain and pitch multipliers from compounding on every tick. Identifier replacement is applied only on starts; `Drop` still cancels a start or stops a live channel.
 - Added a pure-core regression test proving repeated decisions from the same unedited baseline are stable.
 - Follow-up guard: when a live refresh only matches a start-time identifier replacement, the adapter leaves the existing live volume/pitch untouched instead of overwriting another listener's live edit.
-- Config API research: the pinned Horizon build exposes `register_configs`, `config_loading`, `config_reloading` and `config_unloading`, plus a per-mod `Host::config_files()` service with checked paths and atomic writes. Typed `setting_*` values are for simple Options > Mods controls; dynamic per-sound rule lists should live in a registered config file. Exact generated config event payload fields still need to be inspected before adapter integration.
+- Config API research: verified exact `register_configs`, `config_loading` and `config_reloading` signatures and `ConfigFile` event fields against the pinned Horizon implementation. Client config files are loaded at startup and reloaded when edited; the per-mod `Host::config_files()` service has checked paths and atomic writes.
 - Updated the feature matrix and build plan to reflect the adapter work.
 - This environment has no Rust toolchain, so no local Cargo run was possible. GitHub Actions is the available pure-core verification path. The native SDK build and in-game test remain pending.
+
+## 2026-12-17 (live JSON config)
+- Added `src/config.rs` to parse and validate the mixer config independently of Horizon, using serde_json. Unknown fields/categories, malformed values, empty fragments and unsafe factors are rejected.
+- Added parser tests for all rule types, defaults and invalid input; wired the parser into the pure-core crate.
+- Registered `config/soundify_horizon_rust/sounds.json` as a client config. `config_loading` and `config_reloading` apply valid rules to a shared `RwLock<MixerRules>`; invalid reloads leave the last valid rules active.
+- Added `docs/CONFIGURATION.md` with the JSON schema and example. Updated README, feature matrix and build plan.
+- CI is running for the new parser and adapter changes. No local Rust toolchain is available here; native SDK compile/package and in-game reload behavior remain unverified.
+- Named profiles, profile switching, in-game editor and config error reporting are still pending.
 
 ## Resume checklist
 1. Confirm CI passes for the latest branch head.
 2. Rebuild on a Horizon-equipped machine with `cargo horizon-mod check` then `cargo horizon-mod build`.
 3. Run `horizon-launcher native-build . --instance <instance> --trust-native-code`.
 4. If compilation fails, use the exact SDK compiler error and pinned declarations; do not guess or retry blind.
-5. Connect validated config/profile persistence to `MixerRules` instead of the current no-op `rules()`.
-6. Runtime-test start, live volume/pitch refresh, cancellation, identifier replacement and looping on Nightly `7ec3f5b`.
+5. Fix any CI or pinned-SDK errors from the new config hooks and serde_json parser.
+6. Add named profiles and an in-game editor after the base config compiles.
+7. Runtime-test config load/reload plus sound start, live volume/pitch refresh, cancellation, identifier replacement and looping on Nightly `7ec3f5b`.
