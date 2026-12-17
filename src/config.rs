@@ -3,17 +3,8 @@ use crate::mixer::{Factor, MixerRules, Replacement, SOURCE_COUNT};
 use serde_json::{Map, Value};
 
 const SOURCES: [&str; SOURCE_COUNT] = [
-    "master",
-    "music",
-    "records",
-    "weather",
-    "blocks",
-    "hostile",
-    "neutral",
-    "players",
-    "ambient",
-    "voice",
-    "ui",
+    "master", "music", "records", "weather", "blocks", "hostile", "neutral", "players", "ambient",
+    "voice", "ui",
 ];
 
 /// Parse a Soundify mixer JSON document and validate every rule before use.
@@ -70,9 +61,13 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
                 .as_object()
                 .ok_or("each replacement must be an object")?;
             reject_unknown(fields, &["from", "to"])?;
-            let from = fields.get("from").and_then(Value::as_str)
+            let from = fields
+                .get("from")
+                .and_then(Value::as_str)
                 .ok_or("each replacement needs a string from")?;
-            let to = fields.get("to").and_then(Value::as_str)
+            let to = fields
+                .get("to")
+                .and_then(Value::as_str)
                 .ok_or("each replacement needs a string to")?;
             rules.replacements.push(Replacement {
                 from: from.into(),
