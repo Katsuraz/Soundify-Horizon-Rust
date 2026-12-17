@@ -7,7 +7,11 @@ Target:
 
 ## Verified pinned API declarations
 
-Source tree: https://github.com/horizon-rust/horizon/tree/7ec3f5b
+Pinned source files:
+- [Host effects declarations](https://github.com/horizon-rust/horizon/blob/7ec3f5b46c2cd06bff377e8080bffef3e7edff19/crates/horizon-mod-vocab/src/host/effects.rs)
+- [SoundPlay and SoundSource types](https://github.com/horizon-rust/horizon/blob/7ec3f5b46c2cd06bff377e8080bffef3e7edff19/crates/horizon-mod-vocab/src/client/types.rs)
+- [sound_play hook notes](https://github.com/horizon-rust/horizon/blob/7ec3f5b46c2cd06bff377e8080bffef3e7edff19/crates/horizon-mod-vocab/src/hooks/sound_play.rs)
+- [Native mod package guide](https://github.com/horizon-rust/horizon/blob/7ec3f5b46c2cd06bff377e8080bffef3e7edff19/docs/modding/src/how-to/native-mods.md)
 
 ### Local playback
 In `crates/horizon-mod-vocab/src/host/effects.rs`:
