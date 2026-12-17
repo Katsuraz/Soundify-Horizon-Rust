@@ -14,11 +14,11 @@ From the project root on a machine with the Horizon launcher and its `cargo hori
 
 ```sh
 cargo horizon-mod check
-cargo horizon-mod hooks sound_play
+cargo horizon-mod hooks play_sound
 cargo horizon-mod build
 ```
 
-The tool fetches the SDK into `.horizon/sdk/` when needed. The hooks command prints the exact pinned hook contract before we implement the volume/pitch adapter. The package output is:
+The tool fetches the SDK into `.horizon/sdk/` when needed. The hooks command prints the exact pinned hook contract; the `play_sound` adapter is now implemented, but still needs a native SDK build and runtime test. The package output is:
 `target/horizon-mod/soundify_horizon_rust.hmod`.
 
 For a selected game instance, the launcher performs the native compilation against that instance's exact SDK:
