@@ -17,3 +17,24 @@ jobs:
         run: cargo fmt --manifest-path src/core/Cargo.toml -- --check
       - name: Test pure Rust core
         run: cargo test --manifest-path src/core/Cargo.toml --all-targets
+
+  native-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install the pinned Horizon mod builder
+        run: cargo install --git https://github.com/horizon-rust/horizon --rev 7ec3f5b46c2cd06bff377e8080bffef3e7edff19 --locked cargo-horizon-mod
+      - name: Install the wasm check target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Check against the pinned Horizon SDK
+        run: cargo horizon-mod check
+      - name: Build the native package
+        run: cargo horizon-mod build
+      - name: Upload .hmod
+        uses: actions/upload-artifact@v4
+        with:
+          name: soundify-horizon-rust-hmod
+          path: target/horizon-mod/soundify_horizon_rust.hmod
+          if-no-files-found: error
