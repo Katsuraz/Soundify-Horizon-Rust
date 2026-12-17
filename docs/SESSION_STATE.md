@@ -52,5 +52,5 @@
 3. Run `horizon-launcher native-build . --instance <instance> --trust-native-code`.
 4. If compilation fails, use the exact SDK compiler error and pinned declarations; do not guess or retry blind.
 5. Fix any CI or pinned-SDK errors from the new config hooks and serde_json parser.
-6. Add named profiles and an in-game editor after the base config compiles.
-7. Runtime-test config load/reload plus sound start, live volume/pitch refresh, cancellation, identifier replacement and looping on Nightly `7ec3f5b`.
+6. Inspect exact pinned settings/UI APIs before adding an in-game profile selector/editor.
+7. Runtime-test config load/reload, named profile switching, sound start, live volume/pitch refresh, cancellation, identifier replacement and looping on Nightly `7ec3f5b`.
