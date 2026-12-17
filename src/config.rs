@@ -51,7 +51,11 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
                     .ok_or("muted entries must be strings")
             })
             .collect::<Result<_, _>>()?;
-        if rules.muted.iter().any(|fragment| fragment.len() > MAX_MATCH_BYTES) {
+        if rules
+            .muted
+            .iter()
+            .any(|fragment| fragment.len() > MAX_MATCH_BYTES)
+        {
             return Err("muted fragments are too long");
         }
     }
