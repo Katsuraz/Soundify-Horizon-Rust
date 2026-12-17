@@ -20,7 +20,9 @@
 - [x] Pure playback request model.
 - [x] Pitch/volume policy primitives.
 - [x] Reverb profile interpolation model.
-- [ ] Config schema, validation, profiles, migration, and persistence.
+- [x] JSON config schema and validation for source gains, mute fragments, loudness, pitch, and replacements.
+- [x] Register client config and apply valid load/reload events to the live mixer.
+- [ ] Named profiles, profile migration, and in-game editor.
 - [ ] Resource identifiers and replacement resolver.
 - [ ] Audio-thread-safe event/state design.
 - [x] Exact `play_sound` event signature and subscription requirements, verified at pinned commit `7ec3f5b`.
@@ -30,7 +32,8 @@
 - [x] Implement source and identifier-fragment volume/pitch rules through the `play_sound` adapter (pinned-SDK rebuild pending).
 - [x] Implement fragment-based sound suppression/cancellation in the pure policy and adapter (config connection pending).
 - [x] Implement start-time identifier replacement through the documented `PlaySoundEvent` identifier field (pinned-SDK rebuild pending).
-- [ ] Add config persistence and default profile.
+- [x] Register persistent client config with a safe empty default and live reload.
+- [ ] Add named profiles and profile selection UI.
 - [ ] Runtime test on pinned Nightly.
 **Gate:** pinned-SDK build succeeds, expected sound behavior is runtime-tested, no crash, config survives restart.
 
@@ -46,7 +49,7 @@
 - [ ] Combat and projectile sounds.
 - [ ] Inventory, crafting, and GUI sounds.
 - [ ] Movement/equipment sounds.
-- [ ] Profiles, UI, keybinds and settings.
+- [ ] Named profiles, profile UI, keybinds and settings.
 - [ ] Network/server-triggered sounds.
 
 ## P6 — Release
