@@ -46,7 +46,8 @@ That log also contains missing-file warnings. It is diagnostic evidence only; it
 - [x] Inspect the supplied 1.4.1 archive's full sounds.json and OGG inventory: 332 event definitions, 975 OGG files, 1,006 sound references, 952 unique file references, 20 event-type references, zero missing Soundify OGG references, and 23 unreferenced OGG files.
 - [x] Extract the archive's 39 explicit vanilla metadata mappings. Thirteen are one-to-one and ten source IDs are ambiguous because they point to multiple Soundify events.
 - [x] Add the independent audit at `assets/mappings/soundify_vanilla_mapping_audit.json` and the opt-in 13-entry config at `config/soundify_replacements.json`.
-- [ ] Add fallback behavior so a missing imported asset leaves the vanilla event intact.
+- [x] Add a fail-closed staging preflight: every configured replacement destination must be an event key in the supplied archive's `sounds.json`; duplicate vanilla source IDs are rejected before the external JAR is staged.
+- [ ] Add runtime fallback only if a supported mod-facing resource/event lookup API becomes available. The pinned public mod API does not currently expose the loaded sound registry to this hook, so a runtime existence check cannot be honestly implemented here.
 - [ ] Verify resource resolution and audible playback in Horizon.
 - [ ] Runtime-test the opt-in replacement batch.
 - Only mark custom asset playback Verified after the user hears the intended sound in-game.
@@ -62,4 +63,4 @@ The user-supplied Soundify 1.4.1 archive was inspected locally. Its 332 sound-ev
 
 The archive contains 975 OGG files. Across all sound definitions there are 1,006 sound references: 952 unique file references and 20 references typed as event links. All 952 unique Soundify file references resolve to an OGG in the archive; 23 OGG files are not referenced by the parsed sound definitions. No original audio bytes were copied into the repository.
 
-The replacement config is opt-in. Do not apply it until the external JAR asset layer has been staged locally. A missing target event could otherwise cause a replacement to fail or become silent. The current hook only sees the sound identifier, so ambiguous source IDs cannot safely choose between block-specific variants.
+The replacement config is opt-in. The importer now checks that every configured target is a registered event key in the supplied archive's `sounds.json`, and rejects duplicate source IDs before staging. This prevents known-bad mappings from being activated against the wrong archive. It is a staging-time guard, not a runtime fallback: the pinned mod-facing API does not expose the loaded sound-event registry for an existence query. If runtime lookup becomes available in a later SDK, add a true per-start fallback there. The current hook only sees the sound identifier, so ambiguous source IDs cannot safely choose between block-specific variants.
