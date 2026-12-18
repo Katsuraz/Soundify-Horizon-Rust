@@ -4,7 +4,7 @@ Status values: **Unmapped**, **Investigating**, **Mapped**, **Implemented**, **V
 
 | Feature family | Source evidence | Horizon mapping | Status |
 |---|---|---|---|
-| Custom PCM playback | Playback helper behavior | `ClientHost::play_local_pcm`; signed 16-bit interleaved PCM, mono/stereo, supported sample rates. Diagnostic tone is present but user could not confirm hearing it | Mapped |\n| Original Soundify sound assets | Soundify resource namespace and custom event families observed in prior runtime log | Horizon external-JAR asset layer limited to `assets/soundify-reborn`; local importer validates `sounds.json` and referenced OGG files before staging | Mapped (archive staging and playback pending) |
+| Custom PCM playback | Playback helper behavior | `ClientHost::play_local_pcm`; signed 16-bit interleaved PCM, mono/stereo, supported sample rates. Diagnostic tone is present but user could not confirm hearing it | Mapped |\n| Original Soundify sound assets | Supplied 1.4.1 archive: 332 events, 975 OGGs, 952 unique file refs all resolve | External-JAR asset layer and importer; archive audit complete; 13 one-to-one vanilla replacements prepared, 10 ambiguous source groups excluded | Mapped (local staging and audible playback pending) |
 | Existing sound-event playback | Playback helper behavior | `ClientHost::play_local_sound(&SoundPlay, after)` | Mapped |
 | Per-sound volume/pitch | Configurable source and identifier rules | Source gain/volume adjustment through live JSON config confirmed in Horizon; pitch-specific rule still needs its own targeted test | Verified (volume) |
 | Sound cancellation | Sound suppression behavior | Specific sound muting through live JSON config confirmed in Horizon | Verified |
@@ -24,3 +24,6 @@ Status values: **Unmapped**, **Investigating**, **Mapped**, **Implemented**, **V
 | Network/chat/BedWars | Network-driven sound behavior | Not yet mapped | Unmapped |
 
 The user-confirmed runtime tests cover volume adjustment, specific sound muting, config reload without restart, normal audio continuity, and basic stability. They do not verify pitch, exact replacement, profile switching, custom PCM audibility, or full Soundify parity.
+
+
+The supplied Soundify 1.4.1 archive inventory is complete: 332 events, 975 OGGs, 952 unique file references with zero missing files, 20 event links, and 23 unreferenced OGGs. Thirteen unambiguous vanilla replacements are prepared as an opt-in config; ten ambiguous source-ID groups remain unmapped. No original asset bytes are in Git.
