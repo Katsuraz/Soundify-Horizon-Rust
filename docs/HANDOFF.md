@@ -39,6 +39,7 @@ An independently written Rust native mod for Horizon that reproduces Soundify's 
 - No arbitrary per-source DSP/reverb hook was found in the pinned API.
 
 ## Latest checkpoint (2026-12-18)
+- Added a regression test for all 13 checked-in replacement destinations against the expected event registry fixture. This checks config/registry consistency, not sound accuracy. Commit `6fadd5982573340938d923c878c78f2e04c318e6`; CI pending.
 - Latest previous CI run [50244778049](https://github.com/Katsuraz/Soundify-Horizon-Rust/actions/runs/50244778049) passed both core and native package jobs.
 - Mapping audit wording now distinguishes explicit source metadata from independently verified acoustic correctness. The audit lives at `config/soundify_vanilla_mapping_audit.json`.
 - Latest documentation checkpoint: `afe48bbb40ada37540ca0c1a678d3187aa8da14e`; CI run `50256785689` is queued at handoff update time.
