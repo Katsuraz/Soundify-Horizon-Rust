@@ -75,6 +75,10 @@ def inspect_archive(path: Path) -> tuple[bool, str, int, int]:
                     continue
                 if not resource.lower().endswith(".ogg"):
                     resource += ".ogg"
+                # Minecraft sounds.json names are relative to the namespace's
+                # sounds/ directory unless they already include that prefix.
+                if not resource.startswith("sounds/"):
+                    resource = "sounds/" + resource
                 expected = ASSET_PREFIX + resource
                 if expected not in names:
                     missing += 1
