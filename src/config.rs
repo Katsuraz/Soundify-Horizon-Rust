@@ -1,7 +1,7 @@
 //! JSON config decoding for user-editable mixer rules.
 use crate::mixer::{Factor, MixerRules, Replacement, SOURCE_COUNT};
 use serde_json::{Map, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 const MAX_RULES_PER_KIND: usize = 256;
 const MAX_MATCH_BYTES: usize = 256;
@@ -148,6 +148,7 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
         if entries.len() > MAX_RULES_PER_KIND {
             return Err("too many replacements");
         }
+        let mut replacement_sources = BTreeSet::new();
         for entry in entries {
             let fields = entry
                 .as_object()
@@ -163,6 +164,12 @@ pub fn parse_rules(input: &str) -> Result<MixerRules, &'static str> {
                 .ok_or("each replacement needs a string to")?;
             if from.len() > MAX_MATCH_BYTES || to.len() > MAX_MATCH_BYTES {
                 return Err("replacement identifiers are too long");
+            }
+            if from.is_empty() || to.is_empty() {
+                return Err("replacement identifiers must not be empty");
+            }
+            if !replacement_sources.insert(from) {
+                return Err("replacement source identifiers must be unique");
             }
             rules.replacements.push(Replacement {
                 from: from.into(),
@@ -297,6 +304,8 @@ mod tests {
             r#"{"loudness":[{"fragment":"x","factor":0}]}"#,
             r#"{"pitch":[{"fragment":"","factor":1}]}"#,
             r#"{"replacements":[{"from":"x"}]}"#,
+            r#"{"replacements":[{"from":"x","to":"a:b"},{"from":"x","to":"c:d"}]}"#,
+            r#"{"replacements":[{"from":"","to":"a:b"}]}"#,
             too_long.as_str(),
             r#"{"typo":true}"#,
             r#"[]"#,
