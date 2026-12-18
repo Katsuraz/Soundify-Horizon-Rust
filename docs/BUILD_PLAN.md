@@ -39,9 +39,11 @@
 ## P4 — Custom playback and environmental audio
 - [x] Inspect pinned API for resource-backed sound registration/loading, resource-layer merging, and Ogg/Vorbis decoding.
 - [x] Add a local external-JAR importer that stages only assets/soundify-reborn without copying proprietary bytes into Git or the .hmod.
-- [ ] Run importer against the original archive; audit sounds.json and validate all referenced OGG files.
-- [ ] Author vanilla-to-Soundify event mappings from verified resource and behavior evidence.
-- [ ] Add a small replacement batch with safe fallback when an imported event is unavailable.
+- [x] Audit the supplied archive: 332 events, 975 OGG files, 952 unique file refs, zero missing refs.
+- [x] Extract 39 explicit vanilla mappings; add 13 unambiguous opt-in replacements and record ten ambiguous groups.
+- [ ] Run the importer on the user's PC to stage the external asset layer.
+- [ ] Add resource-presence fallback before enabling replacements by default.
+- [ ] Runtime-test the 13-entry replacement batch and custom sound audibility.
 - [ ] Determine whether any supported API permits per-source DSP.
 - [ ] If global reverb is unavailable, document a custom-PCM-only fallback instead of faking parity.
 - [ ] Add performance and edge-case tests.
