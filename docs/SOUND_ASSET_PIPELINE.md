@@ -43,13 +43,23 @@ That log also contains missing-file warnings. It is diagnostic evidence only; it
 
 ## Remaining work
 
-- Inspect the validated archive's full sounds.json and audio file inventory.
-- Build an independently authored mapping from vanilla event IDs to the Soundify custom event IDs.
-- Add the first small replacement batch to the default profile and core tests.
-- Verify resource resolution and audible playback in Horizon.
-- Add fallback behavior so a missing imported asset leaves the vanilla event intact.
+- [x] Inspect the supplied 1.4.1 archive's full sounds.json and OGG inventory: 332 event definitions, 975 OGG files, 1,006 sound references, 952 unique file references, 20 event-type references, zero missing Soundify OGG references, and 23 unreferenced OGG files.
+- [x] Extract the archive's 39 explicit vanilla metadata mappings. Thirteen are one-to-one and ten source IDs are ambiguous because they point to multiple Soundify events.
+- [x] Add the independent audit at `assets/mappings/soundify_vanilla_mapping_audit.json` and the opt-in 13-entry config at `config/soundify_replacements.json`.
+- [ ] Add fallback behavior so a missing imported asset leaves the vanilla event intact.
+- [ ] Verify resource resolution and audible playback in Horizon.
+- [ ] Runtime-test the opt-in replacement batch.
 - Only mark custom asset playback Verified after the user hears the intended sound in-game.
 
 ## Clean-room and distribution boundary
 
 The original archive is marked All Rights Reserved. Private repository visibility does not change that license. This pipeline keeps the original JAR outside Git and outside the .hmod, and uses it as a local asset source. Do not publish the JAR, extracted OGG files, or a derivative package containing them without the required permission. This note is an engineering boundary, not legal advice.
+
+
+## Archive mapping audit (2026-12-18)
+
+The user-supplied Soundify 1.4.1 archive was inspected locally. Its 332 sound-event definitions contain 39 entries with an explicit `vanilla` field. Thirteen vanilla identifiers map to exactly one Soundify event and are listed in `config/soundify_replacements.json`. Ten identifiers map to multiple candidate events; these are deliberately excluded from the ready config and retained in the audit JSON for later context-aware work.
+
+The archive contains 975 OGG files. Across all sound definitions there are 1,006 sound references: 952 unique file references and 20 references typed as event links. All 952 unique Soundify file references resolve to an OGG in the archive; 23 OGG files are not referenced by the parsed sound definitions. No original audio bytes were copied into the repository.
+
+The replacement config is opt-in. Do not apply it until the external JAR asset layer has been staged locally. A missing target event could otherwise cause a replacement to fail or become silent. The current hook only sees the sound identifier, so ambiguous source IDs cannot safely choose between block-specific variants.
