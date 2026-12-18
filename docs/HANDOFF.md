@@ -39,7 +39,7 @@ An independently written Rust native mod for Horizon that reproduces Soundify's 
 - No arbitrary per-source DSP/reverb hook was found in the pinned API.
 
 ## Next steps
-1. The importer now performs a fail-closed staging preflight: every replacement target must exist as an event key in the supplied `sounds.json`, and duplicate vanilla source IDs are rejected. This is not a runtime fallback.
+1. The importer now performs a fail-closed staging preflight: every replacement target must exist as an event key in the supplied `sounds.json`, and duplicate vanilla source IDs are rejected. Rust runtime config parsing also rejects empty and duplicate source identifiers. This is not a runtime fallback.
 2. The pinned mod-facing API does not expose the loaded sound registry for an `exists` query from `play_sound`; do not invent a host API. Revisit true runtime fallback only if a later SDK exposes that lookup.
 3. Once the external JAR layer is staged locally, test the 13-entry opt-in mapping in `config/soundify_replacements.json` and verify audibility.
 4. Investigate the ten ambiguous vanilla IDs using additional block/entity context; do not choose candidates based on guesswork.
