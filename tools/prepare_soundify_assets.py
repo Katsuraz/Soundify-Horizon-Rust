@@ -83,10 +83,40 @@ def inspect_archive(path: Path) -> tuple[bool, str, int, int]:
         return False, f"not a readable JAR/ZIP: {exc}", 0, 0
 
 
+
+def validate_replacement_config(archive_path: Path, config_path: Path) -> tuple[bool, str, int]:
+    """Fail closed unless every configured Soundify destination exists in sounds.json."""
+    try:
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        if not isinstance(config, dict) or not isinstance(config.get("replacements"), list):
+            return False, "replacement config must contain a replacements array", 0
+        with zipfile.ZipFile(archive_path) as archive:
+            events = json.loads(archive.read(SOUNDS_JSON))
+        if not isinstance(events, dict):
+            return False, "Soundify sounds.json root must be an object", 0
+        seen_sources: set[str] = set()
+        for index, entry in enumerate(config["replacements"]):
+            if not isinstance(entry, dict):
+                return False, f"replacement #{index + 1} must be an object", 0
+            source, target = entry.get("from"), entry.get("to")
+            if not isinstance(source, str) or not source or not isinstance(target, str) or not target:
+                return False, f"replacement #{index + 1} needs non-empty from/to strings", 0
+            if source in seen_sources:
+                return False, f"duplicate vanilla source identifier: {source}", 0
+            seen_sources.add(source)
+            namespace, separator, path = target.partition(":")
+            if not separator or namespace != "soundify-reborn" or path not in events:
+                return False, f"replacement #{index + 1} targets an event not registered by this archive: {target}", 0
+        return True, "all configured destination events are registered", len(config["replacements"])
+    except (OSError, zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return False, f"could not validate replacement config: {exc}", 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="Soundify JAR, or ZIP containing the original JAR")
     parser.add_argument("--allow-missing", action="store_true", help="stage even if sounds.json references missing OGG files")
+    parser.add_argument("--replacements", type=Path, default=Path("config/soundify_replacements.json"), help="opt-in vanilla replacement config to validate")
     args = parser.parse_args()
 
     source = args.archive.expanduser().resolve()
@@ -132,11 +162,20 @@ def main() -> int:
             temp.unlink(missing_ok=True)
         return 3
 
+    root = Path(__file__).resolve().parents[1]
+    replacement_path = args.replacements if args.replacements.is_absolute() else root / args.replacements
+    replacements_ok, replacement_reason, replacement_count = validate_replacement_config(staged_jar, replacement_path)
+    if not replacements_ok:
+        print(f"Replacement preflight failed: {replacement_reason}", file=sys.stderr)
+        if temp:
+            temp.unlink(missing_ok=True)
+        return 6
+
     print(f"Validated {ogg_count} OGG files in {staged_jar.name}.")
+    print(f"Validated {replacement_count} replacement destinations: {replacement_reason}.")
     if missing:
         print(f"Warning: {missing} referenced OGG file(s) are absent.")
 
-    root = Path(__file__).resolve().parents[1]
     command = ["cargo", "horizon-mod", "use-jar", str(staged_jar), "--take", TAKE]
     try:
         subprocess.run(command, cwd=root, check=True)
