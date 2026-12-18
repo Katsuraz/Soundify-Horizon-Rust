@@ -1,0 +1,56 @@
+{
+  "replacements": [
+    {
+      "from": "minecraft:block.sand.fall",
+      "to": "soundify-reborn:sand_fall"
+    },
+    {
+      "from": "minecraft:block.stone.fall",
+      "to": "soundify-reborn:stone_fall"
+    },
+    {
+      "from": "minecraft:block.wood.fall",
+      "to": "soundify-reborn:wood_fall"
+    },
+    {
+      "from": "minecraft:block.ender_chest.open",
+      "to": "soundify-reborn:ender_chest_open"
+    },
+    {
+      "from": "minecraft:entity.splash_potion.break",
+      "to": "soundify-reborn:experience_bottle_break"
+    },
+    {
+      "from": "minecraft:block.gravel.step",
+      "to": "soundify-reborn:clay_step"
+    },
+    {
+      "from": "minecraft:block.wood.hit",
+      "to": "soundify-reborn:acacia_log_dig"
+    },
+    {
+      "from": "minecraft:block.grass.break",
+      "to": "soundify-reborn:hay_block_break"
+    },
+    {
+      "from": "minecraft:block.grass.place",
+      "to": "soundify-reborn:hay_block_place"
+    },
+    {
+      "from": "minecraft:block.mud.step",
+      "to": "soundify-reborn:mud_step"
+    },
+    {
+      "from": "minecraft:block.moss.step",
+      "to": "soundify-reborn:moss_step"
+    },
+    {
+      "from": "minecraft:block.metal.break",
+      "to": "soundify-reborn:metal_dig"
+    },
+    {
+      "from": "minecraft:entity.arrow.hit_player",
+      "to": "soundify-reborn:arrow_hit_player"
+    }
+  ]
+}
