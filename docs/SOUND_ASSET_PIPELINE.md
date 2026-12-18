@@ -64,3 +64,10 @@ The user-supplied Soundify 1.4.1 archive was inspected locally. Its 332 sound-ev
 The archive contains 975 OGG files. Across all sound definitions there are 1,006 sound references: 952 unique file references and 20 references typed as event links. All 952 unique Soundify file references resolve to an OGG in the archive; 23 OGG files are not referenced by the parsed sound definitions. No original audio bytes were copied into the repository.
 
 The replacement config is opt-in. The importer checks that every configured target is a registered event key in the supplied archive's `sounds.json`, and rejects duplicate source IDs before staging. This validates destination registration, not whether a source-to-target pair sounds correct. This prevents known-bad mappings from being activated against the wrong archive. It is a staging-time guard, not a runtime fallback: the pinned mod-facing API does not expose the loaded sound-event registry for an existence query. If runtime lookup becomes available in a later SDK, add a true per-start fallback there. The current hook only sees the sound identifier, so ambiguous source IDs cannot safely choose between block-specific variants.
+
+
+## 2026-12-18 (shipped replacement batch regression test)
+- Added a regression test that loads the repository's actual `config/soundify_replacements.json` and validates all 13 destinations against a fixture Soundify `sounds.json` registry.
+- The test fails if a future mapping points to an event absent from the expected registry fixture or if the batch count changes unexpectedly. Existing fail-closed tests remain in place.
+- This is config/registry consistency coverage only; it does not prove the real archive's acoustic correctness or runtime playback.
+- Commit: `6fadd5982573340938d923c878c78f2e04c318e6`. CI pending.
