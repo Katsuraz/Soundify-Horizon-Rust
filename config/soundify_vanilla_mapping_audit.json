@@ -15,7 +15,7 @@
     "unreferenced_ogg_files": 23,
     "vanilla_metadata_entries": 39
   },
-  "policy": "Only one-to-one vanilla identifiers are emitted as ready-to-use replacements. When multiple Soundify events claim the same vanilla identifier, no automatic mapping is selected because the current hook sees only the sound identifier and cannot distinguish the underlying block/entity context.",
+  "policy": "The 13 ready entries are one-to-one associations explicitly declared by the supplied archive's vanilla metadata, not independent acoustic judgments. Preserve the source author's associations for testing, but do not describe them as semantically validated until each is heard and compared in-game. When multiple Soundify events claim the same vanilla identifier, no automatic mapping is selected because the current hook sees only the sound identifier and cannot distinguish the underlying block/entity context.",
   "ready_replacements": [
     {
       "from": "minecraft:block.sand.fall",
@@ -251,5 +251,6 @@
         }
       ]
     }
-  ]
+  ],
+  "review_status": "Source metadata extracted; independent semantic/audio verification pending. All replacements remain opt-in."
 }
