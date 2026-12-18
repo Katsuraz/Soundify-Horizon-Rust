@@ -1,0 +1,31 @@
+{
+  "active_profile": "balanced",
+  "profiles": {
+    "vanilla": {},
+    "balanced": {
+      "source_gain": { "ui": 0.8, "ambient": 0.85, "blocks": 0.9 }
+    },
+    "combat_focus": {
+      "source_gain": { "ambient": 0.7, "blocks": 0.8, "hostile": 1.1 },
+      "loudness": [
+        { "fragment": "entity.player.attack", "factor": 1.2 },
+        { "fragment": "entity.player.hurt", "factor": 1.15 },
+        { "fragment": "entity.arrow.hit_player", "factor": 1.2 },
+        { "fragment": "entity.arrow.shoot", "factor": 1.1 }
+      ]
+    },
+    "soft_footsteps": {
+      "loudness": [
+        { "fragment": "block.grass.step", "factor": 0.6 },
+        { "fragment": "block.gravel.step", "factor": 0.6 },
+        { "fragment": "block.sand.step", "factor": 0.6 },
+        { "fragment": "block.stone.step", "factor": 0.6 },
+        { "fragment": "block.wood.step", "factor": 0.6 }
+      ]
+    },
+    "quiet_menus": {
+      "source_gain": { "ui": 0.5 },
+      "loudness": [{ "fragment": "ui.toast.in", "factor": 0.5 }]
+    }
+  }
+}

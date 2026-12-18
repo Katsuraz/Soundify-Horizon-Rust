@@ -287,6 +287,103 @@ mod tests {
         }
     }
 
+    const EXAMPLE: &str = include_str!("../config-examples/sounds.example.json");
+
+    fn example_decision(profile: &str, identifier: &str, source: usize) -> crate::mixer::Decision {
+        let config = parse_profile_config(EXAMPLE).expect("the shipped example must parse");
+        config.profiles[profile].decide(identifier, source, 1.0, 1.0)
+    }
+
+    fn volume_of(decision: crate::mixer::Decision) -> f32 {
+        match decision {
+            crate::mixer::Decision::Keep => 1.0,
+            crate::mixer::Decision::Edit { volume, .. } => volume,
+            other => panic!("expected Keep or Edit, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn shipped_example_parses_with_the_expected_profiles() {
+        let config = parse_profile_config(EXAMPLE).unwrap();
+        assert_eq!(config.active_profile, "balanced");
+        let names: Vec<&str> = config.profiles.keys().map(String::as_str).collect();
+        assert_eq!(
+            names,
+            [
+                "balanced",
+                "combat_focus",
+                "quiet_menus",
+                "soft_footsteps",
+                "vanilla"
+            ]
+        );
+    }
+
+    #[test]
+    fn example_vanilla_profile_changes_nothing() {
+        use crate::mixer::Decision;
+        assert_eq!(
+            example_decision("vanilla", "minecraft:ui.button.click", 10),
+            Decision::Keep
+        );
+    }
+
+    #[test]
+    fn example_combat_focus_boosts_attack_and_hit_sounds() {
+        // players source (index 7) has no gain rule, so only the loudness factor applies.
+        let attack = volume_of(example_decision(
+            "combat_focus",
+            "minecraft:entity.player.attack.strong",
+            7,
+        ));
+        assert!((attack - 1.2).abs() < 1e-5, "attack volume was {attack}");
+        let arrow = volume_of(example_decision(
+            "combat_focus",
+            "minecraft:entity.arrow.hit_player",
+            7,
+        ));
+        assert!((arrow - 1.2).abs() < 1e-5, "arrow volume was {arrow}");
+        // A hostile mob sound only gets the hostile source gain (index 5).
+        let hostile = volume_of(example_decision(
+            "combat_focus",
+            "minecraft:entity.zombie.ambient",
+            5,
+        ));
+        assert!((hostile - 1.1).abs() < 1e-5, "hostile volume was {hostile}");
+    }
+
+    #[test]
+    fn example_soft_footsteps_quiets_steps_but_not_breaking() {
+        use crate::mixer::Decision;
+        for step in [
+            "minecraft:block.grass.step",
+            "minecraft:block.gravel.step",
+            "minecraft:block.sand.step",
+            "minecraft:block.stone.step",
+            "minecraft:block.wood.step",
+        ] {
+            let volume = volume_of(example_decision("soft_footsteps", step, 7));
+            assert!((volume - 0.6).abs() < 1e-5, "{step} volume was {volume}");
+        }
+        assert_eq!(
+            example_decision("soft_footsteps", "minecraft:block.stone.break", 4),
+            Decision::Keep
+        );
+    }
+
+    #[test]
+    fn example_quiet_menus_halves_ui_sounds_and_toasts() {
+        // ui source (index 10) gain 0.5, and the toast sound is also halved by its own factor.
+        let click = volume_of(example_decision(
+            "quiet_menus",
+            "minecraft:ui.button.click",
+            10,
+        ));
+        assert!((click - 0.5).abs() < 1e-5, "click volume was {click}");
+        let toast = volume_of(example_decision("quiet_menus", "minecraft:ui.toast.in", 10));
+        assert!((toast - 0.25).abs() < 1e-5, "toast volume was {toast}");
+    }
+
     #[test]
     fn rejects_unknown_categories_keys_and_invalid_values() {
         let too_long = format!(r#"{{"muted":["{}"]}}"#, "x".repeat(MAX_MATCH_BYTES + 1));

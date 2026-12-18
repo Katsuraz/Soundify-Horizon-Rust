@@ -39,6 +39,12 @@
 4. Runtime-test identifier replacement, pitch rules, profile switching, and looping behavior.
 5. Inspect exact settings/UI APIs before implementing an in-game profile selector/editor.
 
+## 2026-12-18 (branch `vanilla-sound-families`, based on `sound-play-adapter` at `70eb401`)
+- Added `config-examples/sounds.example.json`: profiles `vanilla`, `balanced`, `combat_focus`, `soft_footsteps`, `quiet_menus`, using only Minecraft's own sound identifiers (checked to appear in the pinned game source). The shipped default config is unchanged (`{}`).
+- Added unit tests in `src/config.rs` that parse the shipped example and assert each profile's expected volumes (values worked out by hand, not read from the code).
+- Did not touch the Soundify asset importer, its mapping step or any Soundify audio: the reference archive is a cracked copy of an All Rights Reserved mod. The "Remaining work" items in `docs/SOUND_ASSET_PIPELINE.md` that inspect that archive were deliberately skipped. Resume from a legitimately obtained copy only.
+- The root-level core tests could not be run in the authoring sandbox (no network for `serde_json`); CI is the check.
+
 ## Resume checklist
 - Start on `sound-play-adapter`, never assume `main` contains this work.
 - Read `AGENTS.md`, `docs/LICENSING_AND_CLEAN_ROOM.md`, this file, and `docs/HANDOFF.md`.

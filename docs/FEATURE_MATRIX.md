@@ -16,9 +16,9 @@ Status values: **Unmapped**, **Investigating**, **Mapped**, **Implemented**, **V
 | Source pause/stop | Source behavior | `sound_source_pause`, `sound_source_stop` | Mapped |
 | Air/water reverb | Environmental audio behavior | No arbitrary per-source DSP/reverb hook documented; sound-play hook explicitly supplies no reverb/DSP | Blocked |
 | Material reflection/absorption | Environmental acoustics behavior | No audio DSP hook or world/acoustics context inside `sound_play`; investigate custom-PCM-only processing as limited fallback | Blocked |
-| Footsteps/block sounds | Footstep and block behavior | Can observe/cancel/edit sound starts; event-to-feature mapping still required | Investigating |
-| Combat/projectile | Combat and projectile behavior | Can observe/cancel/edit sound starts; event-to-feature mapping still required | Investigating |
-| Inventory/crafting/GUI | Interface sound behavior | `play_local_sound` and `play_sound` hook; event mapping still required | Investigating |
+| Footsteps/block sounds | Footstep and block behavior | Can observe/cancel/edit sound starts; event-to-feature mapping still required Example profile `soft_footsteps` (config-examples/sounds.example.json) with unit tests; not runtime-tested. | Implemented |
+| Combat/projectile | Combat and projectile behavior | Can observe/cancel/edit sound starts; event-to-feature mapping still required Example profile `combat_focus` with unit tests; not runtime-tested. | Implemented |
+| Inventory/crafting/GUI | Interface sound behavior | `play_local_sound` and `play_sound` hook; event mapping still required Example profile `quiet_menus` (UI source and toast) with unit tests; not runtime-tested. | Implemented |
 | Movement/equipment | Movement/equipment sound behavior | `play_sound` hook and client hooks; event mapping still required | Investigating |
 | Profiles/config UI/keybind | Config/profile behavior | Client JSON config, hot reload, up to 16 named profiles, file-based active-profile selection implemented; in-game editor and keybinds remain pending | Implemented |
 | Network/chat/BedWars | Network-driven sound behavior | Not yet mapped | Unmapped |

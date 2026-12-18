@@ -31,6 +31,20 @@ Change `active_profile` to `minimal` or `vanilla`, then save the file. Profile n
 
 Existing single-profile JSON files remain supported and are treated as the `default` profile.
 
+## Example profiles
+
+`config-examples/sounds.example.json` ships ready-made profiles built only from Minecraft's own sound identifiers. Copy it over `config/soundify_horizon_rust/sounds.json` to try them, then change `active_profile`:
+
+| Profile | What it does |
+|---|---|
+| `vanilla` | Changes nothing. |
+| `balanced` | UI sounds at 0.8, ambient at 0.85, block sounds at 0.9. |
+| `combat_focus` | Player attack and hurt sounds, arrow hits and shots louder; ambient and block sounds quieter; hostile mobs a little louder. |
+| `soft_footsteps` | Grass, gravel, sand, stone and wood footsteps at 0.6. |
+| `quiet_menus` | UI sounds at 0.5 and the toast sound at a further 0.5. |
+
+The shipped default config stays `{}` (vanilla), so installing the mod never changes the game by itself. The example profiles are covered by unit tests that check each profile's expected volumes, but none has been runtime-tested in Horizon yet.
+
 ## Rule fields
 
 ```json
