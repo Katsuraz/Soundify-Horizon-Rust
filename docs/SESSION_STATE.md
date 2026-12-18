@@ -57,3 +57,11 @@
 - Read `AGENTS.md`, `docs/LICENSING_AND_CLEAN_ROOM.md`, this file, and `docs/HANDOFF.md`.
 - Do not mark a feature Verified without a targeted in-game test.
 - Keep original Soundify JAR/source/assets out of the repository.
+
+
+## 2026-12-18 (replacement config hardening)
+- Verified CI run `50240759186`: both `pure-core` and `native-package` passed, including importer syntax, four Python preflight tests, Horizon SDK check, native build, and .hmod upload.
+- Hardened Rust config parsing to reject empty replacement identifiers and duplicate vanilla source IDs. This prevents ambiguous first-match behavior if a user edits the config manually.
+- Added parser regression cases for duplicate and empty sources.
+- Commit: `df73dda005cd60351bf74da2d6332e8f3e9a9115`.
+- Next: wait for CI on this commit; then audit the current 13 mappings for semantic correctness before expanding footsteps/combat groups. Do not activate replacements by default before local asset staging and runtime audio verification.
