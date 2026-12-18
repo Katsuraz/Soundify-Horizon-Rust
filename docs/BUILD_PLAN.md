@@ -42,7 +42,8 @@
 - [x] Audit the supplied archive: 332 events, 975 OGG files, 952 unique file refs, zero missing refs.
 - [x] Extract 39 explicit vanilla mappings; add 13 unambiguous opt-in replacements and record ten ambiguous groups.
 - [ ] Run the importer on the user's PC to stage the external asset layer.
-- [ ] Add resource-presence fallback before enabling replacements by default.
+- [x] Add fail-closed staging preflight: every configured destination must exist in the supplied archive's `sounds.json`; reject duplicate source IDs.
+- [ ] Add runtime fallback only if a future mod-facing API exposes the loaded sound-event registry. The current pinned hook has no supported existence lookup.
 - [ ] Runtime-test the 13-entry replacement batch and custom sound audibility.
 - [ ] Determine whether any supported API permits per-source DSP.
 - [ ] If global reverb is unavailable, document a custom-PCM-only fallback instead of faking parity.
