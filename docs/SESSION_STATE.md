@@ -72,3 +72,10 @@
 - Clarified that the 13 one-to-one replacement pairs come from explicit source-archive `vanilla` metadata. That is evidence of the archive author's intended association, not independent acoustic verification. The pairs remain opt-in until heard in-game.
 - Corrected the audit document path to `config/soundify_vanilla_mapping_audit.json`.
 - No runtime sound replacement or original Soundify asset playback has yet been confirmed.
+
+
+## 2026-12-18 (shipped replacement batch regression test)
+- Added a regression test that loads the repository's actual `config/soundify_replacements.json` and validates all 13 destinations against a fixture Soundify `sounds.json` registry.
+- The test fails if a future mapping points to an event absent from the expected registry fixture or if the batch count changes unexpectedly. Existing fail-closed tests remain in place.
+- This is config/registry consistency coverage only; it does not prove the real archive's acoustic correctness or runtime playback.
+- Commit: `6fadd5982573340938d923c878c78f2e04c318e6`. CI pending.
