@@ -22,7 +22,7 @@ class SoundifyPreflightTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.jar = self.root / "soundify.jar"
         events = {
-            "sand_fall": {"sounds": ["sounds/sand_fall"]},
+            "sand_fall": {"sounds": ["sand_fall"]},
             **{name: {"sounds": []} for name in TARGET_EVENTS if name != "sand_fall"},
         }
         with zipfile.ZipFile(self.jar, "w") as archive:
@@ -44,6 +44,12 @@ class SoundifyPreflightTests(unittest.TestCase):
             self.jar, repository_config)
         self.assertTrue(ok, reason)
         self.assertEqual(count, 13)
+
+    def test_sound_refs_resolve_under_sounds_directory(self):
+        usable, reason, ogg_count, missing = MODULE.inspect_archive(self.jar)
+        self.assertTrue(usable, reason)
+        self.assertEqual(ogg_count, 1)
+        self.assertEqual(missing, 0)
 
     def test_valid_target_passes(self):
         ok, reason, count = MODULE.validate_replacement_config(
