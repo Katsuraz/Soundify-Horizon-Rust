@@ -13,6 +13,8 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt
+      - name: Check Python asset importer syntax
+        run: python -m py_compile tools/prepare_soundify_assets.py
       - name: Check core formatting
         run: cargo fmt --manifest-path src/core/Cargo.toml -- --check
       - name: Test pure Rust core
