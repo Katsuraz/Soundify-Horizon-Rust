@@ -2,6 +2,13 @@
 
 **New AI: read [HANDOFF.md](HANDOFF.md) first.**
 
+## 2026-12-18 (Soundify archive inventory and first mapping batch)
+- Inspected the user-supplied `Soundify [26.3+1.2].jar` (mod ID `soundify-reborn`, version `1.4.1`).
+- Parsed 332 sound events, 1,006 sound references, 952 unique file references, 20 event-type references, and 975 OGG files. All 952 unique Soundify file references resolve; 23 OGG files are unreferenced.
+- Found 39 explicit `vanilla` metadata entries. Thirteen are unambiguous one-to-one mappings; ten vanilla identifiers have multiple candidate Soundify events and are intentionally excluded from automatic replacement.
+- Added `assets/mappings/soundify_vanilla_mapping_audit.json` and opt-in `config/soundify_replacements.json`. The replacement batch is not enabled by default because the external JAR layer has not yet been staged and resource-presence fallback is not implemented.
+- No original JAR or audio bytes were committed. Commit: `526828b02614a425ef597947544e59bf2028bf93` (audit) and `9bf18a64951fabe7a37caa3956d07807e9947a8a` (starter config).
+
 ## 2026-12-17 (Soundify asset-layer research and importer)
 - Verified the pinned Horizon resource path: native mod assets share the content reader; sounds.json is merged; the audio backend resolves asset paths and decodes Ogg/Vorbis.
 - Verified native mods can reference external Java JAR asset layers with cargo horizon-mod use-jar and restrict them to assets/soundify-reborn. The JAR is staged in the local Horizon home and is not packed into the .hmod.
@@ -35,7 +42,7 @@
 ## Next work
 1. Map vanilla sound identifiers into feature families using behavior-level research only; do not copy proprietary source tables.
 2. Add targeted tests for each family/rule and document exact config examples.
-3. Run tools/prepare_soundify_assets.py against the original archive; inspect sounds.json and the OGG inventory, then author the vanilla-to-Soundify event mapping.
+3. Stage the original archive as a local external asset layer on the user's PC; the archive inventory and first 13 opt-in mappings are now committed. Add resource-presence fallback before enabling replacements by default.
 4. Runtime-test identifier replacement, pitch rules, profile switching, and looping behavior.
 5. Inspect exact settings/UI APIs before implementing an in-game profile selector/editor.
 
