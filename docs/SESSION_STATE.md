@@ -65,3 +65,10 @@
 - Added parser regression cases for duplicate and empty sources.
 - Commit: `df73dda005cd60351bf74da2d6332e8f3e9a9115`.
 - Next: wait for CI on this commit; then audit the current 13 mappings for semantic correctness before expanding footsteps/combat groups. Do not activate replacements by default before local asset staging and runtime audio verification.
+
+
+## 2026-12-18 (CI verification and mapping evidence clarification)
+- Latest workflow run [50244778049](https://github.com/Katsuraz/Soundify-Horizon-Rust/actions/runs/50244778049) passed both `pure-core` and `native-package`; importer syntax, preflight tests, Rust formatting/core tests, pinned Horizon SDK check, native package build, and `.hmod` artifact upload all passed.
+- Clarified that the 13 one-to-one replacement pairs come from explicit source-archive `vanilla` metadata. That is evidence of the archive author's intended association, not independent acoustic verification. The pairs remain opt-in until heard in-game.
+- Corrected the audit document path to `config/soundify_vanilla_mapping_audit.json`.
+- No runtime sound replacement or original Soundify asset playback has yet been confirmed.
