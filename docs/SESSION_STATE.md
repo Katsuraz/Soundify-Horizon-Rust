@@ -2,6 +2,12 @@
 
 **New AI: read [HANDOFF.md](HANDOFF.md) first.**
 
+## 2026-12-18 (replacement preflight safety)
+- Updated `tools/prepare_soundify_assets.py` to validate every configured replacement destination against the actual `assets/soundify-reborn/sounds.json` event keys before invoking `cargo horizon-mod use-jar`.
+- Rejects malformed entries and duplicate vanilla source IDs; a mismatch stops staging with a clear error. This is a fail-closed staging-time guard, not a runtime fallback.
+- Inspected the pinned public Horizon mod API and confirmed the loaded sound-event registry is not exposed to this hook for a runtime `exists` query. Do not invent a host call or claim runtime fallback until the SDK exposes one.
+- Commit: `95233e273e005b5c148d13ff60a3324e3fa20762`.
+
 ## 2026-12-18 (Soundify archive inventory and first mapping batch)
 - Inspected the user-supplied `Soundify [26.3+1.2].jar` (mod ID `soundify-reborn`, version `1.4.1`).
 - Parsed 332 sound events, 1,006 sound references, 952 unique file references, 20 event-type references, and 975 OGG files. All 952 unique Soundify file references resolve; 23 OGG files are unreferenced.
@@ -42,7 +48,7 @@
 ## Next work
 1. Map vanilla sound identifiers into feature families using behavior-level research only; do not copy proprietary source tables.
 2. Add targeted tests for each family/rule and document exact config examples.
-3. Stage the original archive as a local external asset layer on the user's PC; the archive inventory and first 13 opt-in mappings are now committed. Add resource-presence fallback before enabling replacements by default.
+3. Stage the original archive as a local external asset layer on the user's PC; the importer now preflights all 13 opt-in targets against that archive before staging. Keep replacements opt-in until they are runtime-tested. Add true runtime fallback only if a mod-facing sound-registry lookup becomes available.
 4. Runtime-test identifier replacement, pitch rules, profile switching, and looping behavior.
 5. Inspect exact settings/UI APIs before implementing an in-game profile selector/editor.
 
