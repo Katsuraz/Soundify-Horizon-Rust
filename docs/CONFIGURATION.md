@@ -62,3 +62,11 @@ All rule fields are optional. Omitted values keep their defaults.
 Matching for `muted`, `loudness` and `pitch` is case-sensitive substring matching. Multiple matching multipliers are multiplied together. Each rule list is limited to 256 entries and each match or replacement identifier to 256 bytes to keep the hot sound hook bounded. The adapter clamps volume to 0–2 and pitch to 0.5–2.
 
 **Runtime-tested in Horizon:** volume adjustment, muting a specific sound, and config changes applying without restarting Minecraft. Exact replacement, pitch-specific rules, and profile switching still need targeted tests.
+
+## Optional Soundify 1.4.1 event replacements
+
+After staging the original archive as a local external asset layer using `tools/prepare_soundify_assets.py`, you can copy the `replacements` array from `config/soundify_replacements.json` into the active profile in `config/soundify_horizon_rust/sounds.json`.
+
+This starter batch contains 13 one-to-one mappings explicitly declared by the supplied archive. It intentionally excludes ten vanilla identifiers that the archive maps to multiple Soundify events (for example, generic wood-step and explosion events). The current sound hook receives only the event identifier, so choosing among those variants without additional block/entity context would be unreliable.
+
+Do not enable these replacements before the external JAR layer is installed. The config currently has no resource-presence fallback, so a missing target event may fail to play. The starter mapping is opt-in and is not enabled by the mod by default. See `assets/mappings/soundify_vanilla_mapping_audit.json` for the full candidate audit.
