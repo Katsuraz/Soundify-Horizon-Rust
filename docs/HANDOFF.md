@@ -39,10 +39,10 @@ An independently written Rust native mod for Horizon that reproduces Soundify's 
 - No arbitrary per-source DSP/reverb hook was found in the pinned API.
 
 ## Next steps
-1. Map vanilla sound identifiers into independently authored feature families.
-2. Add core tests and config examples for each selected family.
-3. Run the local asset importer against the user's original archive; inspect its sounds.json and OGG inventory, then author the vanilla-to-Soundify event mapping.
-4. Add a small replacement mapping batch and runtime-test pitch, exact identifier replacement, profile switching, looping, and custom sound audibility.
+1. Add resource-presence fallback for replacement targets, so a missing imported event leaves the vanilla event intact.
+2. Once the external JAR layer is staged locally, test the 13-entry opt-in mapping in `config/soundify_replacements.json` and verify audibility.
+3. Investigate the ten ambiguous vanilla IDs using additional block/entity context; do not choose candidates based on guesswork.
+4. Add core tests and continue mapping the remaining feature families; runtime-test pitch, exact replacement, profile switching, looping, and custom sound audibility.
 5. Inspect exact settings/UI APIs before adding in-game profile controls.
 6. Keep unsupported reverb/DSP explicitly Blocked.
 
