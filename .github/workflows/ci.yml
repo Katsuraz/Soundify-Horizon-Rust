@@ -15,6 +15,8 @@ jobs:
           components: rustfmt
       - name: Check Python asset importer syntax
         run: python -m py_compile tools/prepare_soundify_assets.py
+      - name: Test Soundify asset preflight
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Check core formatting
         run: cargo fmt --manifest-path src/core/Cargo.toml -- --check
       - name: Test pure Rust core
