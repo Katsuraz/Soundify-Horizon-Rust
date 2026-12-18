@@ -43,6 +43,7 @@
 - [x] Extract 39 explicit vanilla mappings; add 13 unambiguous opt-in replacements and record ten ambiguous groups.
 - [ ] Run the importer on the user's PC to stage the external asset layer.
 - [x] Add fail-closed staging preflight: every configured destination must exist in the supplied archive's `sounds.json`; reject duplicate source IDs.
+- [x] Reject empty or duplicate replacement source identifiers in runtime config parsing, matching the staging preflight policy.
 - [ ] Add runtime fallback only if a future mod-facing API exposes the loaded sound-event registry. The current pinned hook has no supported existence lookup.
 - [ ] Runtime-test the 13-entry replacement batch and custom sound audibility.
 - [ ] Determine whether any supported API permits per-source DSP.
