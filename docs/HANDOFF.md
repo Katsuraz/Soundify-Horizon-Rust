@@ -38,11 +38,16 @@ An independently written Rust native mod for Horizon that reproduces Soundify's 
 - `ClientHost::play_local_pcm` accepts generated signed 16-bit interleaved PCM in supported mono/stereo sample rates.
 - No arbitrary per-source DSP/reverb hook was found in the pinned API.
 
+## Latest checkpoint (2026-12-18)
+- Latest previous CI run [50244778049](https://github.com/Katsuraz/Soundify-Horizon-Rust/actions/runs/50244778049) passed both core and native package jobs.
+- Mapping audit wording now distinguishes explicit source metadata from independently verified acoustic correctness. The audit lives at `config/soundify_vanilla_mapping_audit.json`.
+- Latest documentation checkpoint: `afe48bbb40ada37540ca0c1a678d3187aa8da14e`; CI run `50256785689` is queued at handoff update time.
+
 ## Next steps
 1. The importer now performs a fail-closed staging preflight: every replacement target must exist as an event key in the supplied `sounds.json`, and duplicate vanilla source IDs are rejected. Rust runtime config parsing also rejects empty and duplicate source identifiers. This is not a runtime fallback.
 2. The pinned mod-facing API does not expose the loaded sound registry for an `exists` query from `play_sound`; do not invent a host API. Revisit true runtime fallback only if a later SDK exposes that lookup.
-3. Once the external JAR layer is staged locally, test the 13-entry opt-in mapping in `config/soundify_replacements.json` and verify audibility.
-4. Investigate the ten ambiguous vanilla IDs using additional block/entity context; do not choose candidates based on guesswork.
+3. Once the external JAR layer is staged locally, test Soundify event audibility, then test each of the 13 opt-in mappings. Source metadata association alone is not proof of an acoustically correct replacement.
+4. Investigate the ten ambiguous vanilla IDs using additional block/entity context; do not choose candidates based on guesswork. If the pinned hook cannot obtain enough context, document those cases as unsupported rather than selecting arbitrary candidates.
 5. Add core tests and continue mapping the remaining feature families; runtime-test pitch, exact replacement, profile switching, looping, and custom sound audibility.
 6. Inspect exact settings/UI APIs before adding in-game profile controls.
 7. Keep unsupported reverb/DSP explicitly Blocked.
